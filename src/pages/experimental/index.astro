@@ -1,0 +1,74 @@
+---
+import Base from '../../layouts/Base.astro';
+import Band from '../../components/Band.astro';
+import Hero from '../../components/Hero.astro';
+// 본문은 이전 사이트 원문을 그대로 옮긴 조각 파일입니다.
+import overview from '../../fragments/experimental/overview.html?raw';
+import designs from '../../fragments/experimental/designs.html?raw';
+import samples from '../../fragments/experimental/samples.html?raw';
+
+const focus = ['Experimental & quasi-experimental design', 'Gamification & feedback systems', 'Behavioral logs + brief surveys', 'Ethics & reproducibility'];
+---
+<Base current="Teaching" title="Esports Experimental Research — Course Page | Seo Hyung Seok" description="A practicum-centered course where students design, implement, operate, and report feasible experiments in esports contexts.">
+  <Hero title="Esports Experimental Research" sub="Course Page · Global Esports Convergence" compact />
+
+  <Band title="Introduction">
+    <div class="cols-2">
+      <div>
+        <p class="lead">A practicum-centered course where students design, implement, operate, and report feasible experiments in esports contexts—using simple games, gamified tools, or controlled modifications to existing titles.</p>
+        <ul class="sq">{focus.map((f) => <li>{f}</li>)}</ul>
+      </div>
+      <div>
+        <h3 class="h3">Primary outcome</h3>
+        <p>Students complete a reproducible research package: experiment protocol, manipulation materials, logging schema, anonymized dataset, analysis notebook (or report), and a concise write-up suitable for a class research showcase.</p>
+        <a class="more" href="/teaching/">← Back to Teaching</a>
+      </div>
+    </div>
+  </Band>
+
+  <Band title="Course Overview" id="overview"><div class="frag" set:html={overview} /></Band>
+  <Band title="Three A/B Design Templates" id="designs"><div class="frag" set:html={designs} /></Band>
+  <Band title="Measurement Samples" id="samples"><div class="frag" set:html={samples} /></Band>
+</Base>
+
+<style>
+  .lead { margin: 0 0 1rem; }
+  .h3 { margin: 0 0 0.5rem; font-size: 1.1rem; font-weight: 700; color: var(--navy); }
+  .more {
+    display: inline-block; margin-top: 0.5rem; color: var(--navy); font-size: 0.9rem; font-weight: 600;
+    text-decoration: none; border-bottom: 1px solid currentColor;
+  }
+
+  /* 옮겨온 본문 조각 스타일 */
+  .frag :global(.p) { margin: 0 auto var(--space-3); max-width: 780px; text-align: center; }
+  .frag :global(.courseGrid) { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--space-3); }
+  .frag :global(.courseTitle) { margin: 0 0 0.5rem; font-size: 1.02rem; font-weight: 700; color: var(--navy); }
+  .frag :global(.courseBody) { color: var(--muted); font-size: 0.93rem; }
+
+  .frag :global(.expTableWrap) { overflow-x: auto; }
+  .frag :global(table) { width: 100%; border-collapse: collapse; font-size: 0.93rem; }
+  .frag :global(th), .frag :global(td) { text-align: left; vertical-align: top; padding: 0.7rem 0.8rem; border-bottom: 1px solid var(--line); }
+  .frag :global(.expTable thead th) { background: var(--band); color: var(--navy); font-weight: 700; border-bottom: 0; }
+  .frag :global(.expTable .hl) { font-weight: 600; }
+
+  .frag :global(.expCards) { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-4) var(--space-3); }
+  .frag :global(.expTitle) { margin: 0 0 0.4rem; font-size: 1.08rem; font-weight: 700; }
+  .frag :global(.expMeta) { display: flex; flex-wrap: wrap; gap: 0.25rem 0.9rem; margin-bottom: 0.9rem; font-size: 0.82rem; color: var(--navy); }
+  .frag :global(.pill)::before { content: '■ '; font-size: 0.7em; }
+  .frag :global(.kv) { display: grid; grid-template-columns: 7.5rem 1fr; gap: 0.35rem 1rem; font-size: 0.93rem; margin-bottom: 0.9rem; }
+  .frag :global(.k) { color: var(--navy); font-weight: 600; }
+  .frag :global(.v) { color: var(--fg); }
+  .frag :global(.miniTable th) { width: 8.5rem; color: var(--navy); font-weight: 600; padding-left: 0; }
+  .frag :global(.miniTable td) { color: var(--muted); }
+  .frag :global(.miniTable tr:first-child th), .frag :global(.miniTable tr:first-child td) { border-top: 1px solid var(--line); }
+
+  @media (max-width: 900px) {
+    .frag :global(.courseGrid) { grid-template-columns: 1fr 1fr; }
+    .frag :global(.expCards) { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 600px) {
+    .frag :global(.courseGrid) { grid-template-columns: 1fr; }
+    .frag :global(.kv) { grid-template-columns: 1fr; gap: 0.1rem; }
+    .frag :global(.kv .v) { margin-bottom: 0.5rem; }
+  }
+</style>

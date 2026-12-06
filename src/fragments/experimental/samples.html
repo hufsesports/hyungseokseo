@@ -1,0 +1,135 @@
+
+ 
+ <p class="p">
+ Below are sample “measurement packs” for each design: a feasible task, manipulation, logging schema, survey items, and a minimal analysis approach.
+ These are templates students can directly implement in a small web tool or a controlled game environment.
+ </p>
+
+ <div class="expCards" aria-label="Sample packs">
+
+ 
+ <article class="expCard" id="sample-feedback">
+ <h3 class="expTitle">Template 1 · Feedback/Reward → Performance &amp; Engagement</h3>
+ <div class="expMeta">
+ <span class="pill">A/B Experiment</span>
+ <span class="pill">Individual task</span>
+ <span class="pill">Logs + 1 survey item</span>
+ </div>
+
+ <div class="kv">
+ <div class="k">Task</div>
+ <div class="v">A 60–90 second “micro-skill” game (e.g., target tapping, aim-trainer, reaction click, or timed accuracy challenge) with multiple trials.</div>
+
+ <div class="k">Manipulation</div>
+ <div class="v">
+ <strong>A</strong>: score only (end-of-round points)<br/>
+ <strong>B</strong>: score + progression feedback (level-up bar) + bonus for consecutive successful trials.
+ </div>
+
+ <div class="k">Hypothesis</div>
+ <div class="v">Enhanced feedback/reward increases persistence (more attempts, longer dwell time) and improves performance indicators (accuracy, success rate, reaction time).</div>
+ </div>
+
+ <div class="miniTable">
+ <table>
+ <tr><th>Logged metrics</th><td>accuracy (% correct), success_rate, reaction_time_ms (median), score_total, attempts, session_duration_sec</td></tr>
+ <tr><th>Survey (1 item)</th><td>Re-participation intention: “I would like to play again under the same rules.” (1–7 Likert)</td></tr>
+ <tr><th>Minimal analysis</th><td>Between-group comparison (t-test / Mann–Whitney) for key metrics; report effect size (Cohen’s d) and confidence intervals.</td></tr>
+ </table>
+ </div>
+ </article>
+
+ 
+ <article class="expCard" id="sample-comm">
+ <h3 class="expTitle">Template 2 · Info/Communication Constraint → Team Performance</h3>
+ <div class="expMeta">
+ <span class="pill">A/B Experiment</span>
+ <span class="pill">Team task</span>
+ <span class="pill">Logs + 2–3 survey items</span>
+ </div>
+
+ <div class="kv">
+ <div class="k">Task</div>
+ <div class="v">A cooperative mission (2–4 players) where roles have complementary functions (e.g., “Navigator” sees the full map; “Operator” executes actions) and success requires coordination.</div>
+
+ <div class="k">Manipulation</div>
+ <div class="v">
+ <strong>A</strong>: open information sharing (full map/instructions visible to all, or unlimited voice/text).<br/>
+ <strong>B</strong>: asymmetric information (partial map per role) or communication time limit (e.g., 10 seconds call per minute).
+ </div>
+
+ <div class="k">Hypothesis</div>
+ <div class="v">Constraints reduce mission success and increase errors/time, while raising perceived collaboration difficulty (and possibly lowering satisfaction).</div>
+ </div>
+
+ <div class="miniTable">
+ <table>
+ <tr><th>Logged metrics</th><td>mission_success (0/1), completion_time_sec, error_count, retry_count, key-action timing (optional)</td></tr>
+ <tr><th>Survey (2–3)</th><td>
+ Team satisfaction (1–7), Perceived coordination difficulty (1–7), Communication adequacy (1–7)
+ </td></tr>
+ <tr><th>Minimal analysis</th><td>Compare success rates (χ² / logistic regression) and time/error outcomes (t-test / ANCOVA with prior skill as covariate if needed).</td></tr>
+ </table>
+ </div>
+ </article>
+
+ 
+ <article class="expCard" id="sample-shop">
+ <h3 class="expTitle">Template 3 · In-game Shop Message → Choice Behavior</h3>
+ <div class="expMeta">
+ <span class="pill">A/B Experiment</span>
+ <span class="pill">Behavioral economics</span>
+ <span class="pill">Logs + 1 survey item</span>
+ </div>
+
+ <div class="kv">
+ <div class="k">Task</div>
+ <div class="v">A simulated in-game shop with 6–10 items (cosmetics or utility items) and a fixed budget (virtual tokens). Students choose items under time and budget constraints.</div>
+
+ <div class="k">Manipulation</div>
+ <div class="v">
+ <strong>A</strong>: neutral copy (“New item available”).<br/>
+ <strong>B</strong>: persuasive copy (choose one):<br/>
+ (1) scarcity: “Only today / limited quantity” or<br/>
+ (2) social proof: “Most players choose this.”
+ </div>
+
+ <div class="k">Hypothesis</div>
+ <div class="v">Persuasive copy increases click-through and purchase probability for highlighted items and may increase total spending of virtual currency.</div>
+ </div>
+
+ <div class="miniTable">
+ <table>
+ <tr><th>Logged metrics</th><td>item_click (0/1), add_to_cart (0/1), purchase (0/1), total_spend_tokens, time_to_choice_sec</td></tr>
+ <tr><th>Survey (1 item)</th><td>Purchase intention: “If this were real, I would consider purchasing the highlighted item.” (1–7 Likert)</td></tr>
+ <tr><th>Minimal analysis</th><td>Compare conversion rates (χ² / logistic regression); compare spending/time (t-test). Optionally segment by prior preference.</td></tr>
+ </table>
+ </div>
+ </article>
+
+ 
+ <article class="expCard" id="sample-ethics">
+ <h3 class="expTitle">Ethics &amp; Data Management (Minimum Checklist)</h3>
+ <div class="expMeta">
+ <span class="pill">Consent</span>
+ <span class="pill">Anonymization</span>
+ <span class="pill">Reproducibility</span>
+ </div>
+
+ <div class="kv">
+ <div class="k">Consent</div>
+ <div class="v">Provide a short information sheet: purpose, tasks, expected duration, risks, voluntary participation, and contact. Record consent before data collection.</div>
+
+ <div class="k">Anonymize</div>
+ <div class="v">Use participant IDs (no names). Separate consent forms from datasets. Remove identifiers and store raw data securely.</div>
+
+ <div class="k">Data docs</div>
+ <div class="v">Create a data dictionary: variable definitions, units, missing codes, and aggregation rules. Include a short replication note (steps to run the study).</div>
+
+ <div class="k">Deliverable</div>
+ <div class="v">Protocol + materials + dataset (anonymized) + analysis + report (methods, results, limitations, implications).</div>
+ </div>
+ </article>
+
+ </div>
+ 

@@ -1,16 +1,19 @@
 ---
-import { journey } from '../data/site';
+// 사진 목록은 src/data/journey.json — 관리자 페이지(/admin)에서 추가·수정·순서 변경할 수 있습니다.
+import data from '../data/journey.json';
+type Item = { image: string; year?: string | number; ko?: string; en?: string };
+const items = (data.items as Item[]).filter((j) => j.image);
 ---
 <div class="strip" tabindex="0" aria-label="Journey photos">
-  {journey.map((j) => (
+  {items.map((j) => (
     <figure>
-      <a href={j.src} target="_blank" rel="noopener">
-        <img src={j.src} alt={j.en} loading="lazy" />
+      <a href={j.image} target="_blank" rel="noopener">
+        <img src={j.image} alt={j.en || j.ko || ''} loading="lazy" />
       </a>
       <figcaption>
-        <span class="y">{j.year}</span>
-        <span>{j.en}</span>
-        {j.ko !== j.en && <span class="ko">{j.ko}</span>}
+        {j.year && <span class="y">{j.year}</span>}
+        {j.en && <span>{j.en}</span>}
+        {j.ko && j.ko !== j.en && <span class="ko">{j.ko}</span>}
       </figcaption>
     </figure>
   ))}

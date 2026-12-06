@@ -26,7 +26,6 @@ export const meta = {
 };
 
 export const hero = {
-  sub: 'Seo Hyung Seok (Henry Seo) · 서형석',
   tagline: 'From E to F',
   tagline2: ': Esports to Future Sport',
 };
@@ -148,19 +147,3 @@ export const focus = {
     },
   ],
 };
-
-// 사진 추가: public/journey/에 파일을 넣고 아래에 한 줄 추가
-export const journey = [
-  { src: '/journey/t1b_2005.webp', year: 2005, en: 'SK Telecom T1 · SKY Proleague 2005 champions', ko: 'SK텔레콤 T1 · 프로리그 2005 후기리그 우승' },
-  { src: '/journey/t1a_2005.webp', year: 2005, en: 'SK Telecom T1', ko: 'SK텔레콤 T1' },
-  { src: '/journey/kespa_2008.webp', year: 2008, en: 'KeSPA', ko: '한국e스포츠협회' },
-  { src: '/journey/un_2010.webp', year: 2010, en: 'United Nations', ko: 'UN' },
-  { src: '/journey/imag_2013.webp', year: 2013, en: 'Incheon 2013 AIMAG · Technical Delegates Meeting', ko: '인천 실내무도아시아경기대회 기술대표 회의' },
-  { src: '/journey/gamemeca_2013.webp', year: 2013, en: 'GameMeca', ko: '게임메카' },
-  { src: '/journey/feg_2019.webp', year: 2019, en: 'FEG', ko: 'FEG' },
-  { src: '/journey/krkpl_2019.webp', year: 2019, en: 'KRKPL', ko: 'KRKPL' },
-  { src: '/journey/dailyesportsb_2019.webp', year: 2019, en: 'Daily Esports interview', ko: '데일리e스포츠 인터뷰' },
-  { src: '/journey/ecea_2021.webp', year: 2021, en: 'ECEA', ko: 'ECEA' },
-  { src: '/journey/kespa_forum3_2025.webp', year: 2025, en: 'KeSPA Global Esports Forum', ko: 'KeSPA 글로벌 이스포츠 포럼' },
-  { src: '/journey/kespa_forum2_2025.webp', year: 2025, en: 'KeSPA Global Esports Forum', ko: 'KeSPA 글로벌 이스포츠 포럼' },
-];

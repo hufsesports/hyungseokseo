@@ -10,7 +10,6 @@ src/styles/global.css   디자인 토큰 (폰트·색·여백·2단/3단 그리�
 src/layouts/Base.astro  상단 메뉴, 푸터, SEO, Person 스키마
 src/components/         Hero(사진+테두리 타이틀), Band(회색 띠 섹션), Journey(사진 스트립)
 src/pages/              URL = 파일 경로
-public/qahub/, public/experimental/   이전 사이트 페이지 (원본 유지, 추후 새 스타일로 전환)
 ```
 
 ## 로컬 실행
@@ -36,3 +35,12 @@ npm run build    # dist/ 생성
   1. script.google.com 독립형 프로젝트 "PTE101 웰컴과제 응답 수신"(snupe96@gmail.com)에 `Code.gs` (SHEET_ID로 시트 지정)
   2. 배포 → 새 배포 → 웹 앱 / 실행: 나 / 액세스: 모든 사용자 → URL 복사
   3. `src/data/pte101.ts`의 `endpoint`에 URL 입력 → 배포
+
+## 관리자 페이지 (/admin)
+- 주소: https://hyungseokseo.com/admin/ (Sveltia CMS)
+- Journey 사진 추가·수정·순서 변경 → 저장하면 GitHub에 커밋되고 1~2분 뒤 자동 배포
+- 데이터: `src/data/journey.json`, 사진: `public/journey/` (업로드 시 webp·1600px로 자동 변환)
+- 로그인: "GitHub로 로그인"은 Cloudflare Pages 환경 변수 `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET` 필요
+  (GitHub OAuth App 콜백 URL: `https://hyungseokseo.com/api/callback`). 설정 전에는 "액세스 토큰으로 로그인" 사용.
+- 로그인 처리: `functions/api/auth.js`, `functions/api/callback.js` (Cloudflare Pages Functions)
+- 설정: `public/admin/config.yml`

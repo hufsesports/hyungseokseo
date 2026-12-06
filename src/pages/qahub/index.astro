@@ -1,0 +1,312 @@
+---
+import Base from '../../layouts/Base.astro';
+import Band from '../../components/Band.astro';
+import Hero from '../../components/Hero.astro';
+
+// 프로젝트 목록은 아래 구글 시트에서 불러옵니다(시트는 '링크가 있는 모든 사용자 보기' 상태여야 함).
+const SHEET_URL = 'https://docs.google.com/spreadsheets/d/1Frgi76kXVheMC1WnLWd1q5svEUqw7GFi6vFanCANZS8/edit?gid=0#gid=0';
+---
+<Base current="QA Hub" title="QA Hub — Student Game QA & Feedback Hub | Seo Hyung Seok" description="Student game QA & feedback hub for the Esports Game Design and Production practicum at HUFS.">
+  <Hero title="Student Game QA & Feedback Hub" sub="HUFS Center for Open Research in Esports · QA HUB" compact />
+
+  <Band title="About">
+    <div class="cols-2 about">
+      <p>This page is a mini-hub for experiencing and participating in a QA (testing) conference on games developed by students in the <b>Esports Game Design and Production</b> program at the Division of Global Sports Industry, Hankuk University of Foreign Studies. After playing, please use the feedback link on each card — it greatly helps improve the game.</p>
+      <div>
+        <h3 class="h3">How to use</h3>
+        <ul class="sq">
+          <li>Select a semester.</li>
+          <li>Play a project build (▶ PLAY).</li>
+          <li>Submit feedback with the form link on each card (✎ FEEDBACK).</li>
+        </ul>
+        <p class="muted small">Your QA comments support iterative improvement and help students document postmortems with evidence.</p>
+      </div>
+    </div>
+  </Band>
+
+  <Band title="Featured Projects" id="projects">
+    <p class="center muted">Browse student projects by semester. Thumbnails and project links are loaded from the course sheet.</p>
+    <div class="controls">
+      <select id="semesterSelect" aria-label="Semester"><option value="">Loading…</option></select>
+      <div class="pager">
+        <button id="prevBtn" type="button" aria-label="Previous page">←</button>
+        <span id="pageMeta">-</span>
+        <button id="nextBtn" type="button" aria-label="Next page">→</button>
+      </div>
+    </div>
+    <div class="grid" id="projectGrid"></div>
+    <p class="hint center" id="footHint"></p>
+  </Band>
+</Base>
+
+<script is:inline define:vars={{ SHEET_URL }}>
+  const CONFIG = { SHEET_URL, PROJECTS_SHEET_CANDIDATES: ['Projects', 'Sheet1', '프로젝트', 'Project'], PROJECTS_GID: '0', PAGE_SIZE: 3 };
+  const $ = (s) => document.querySelector(s);
+
+  function parseSheetId(url) { const m = String(url || '').match(/spreadsheets\/d\/([a-zA-Z0-9-_]+)/); return m ? m[1] : ''; }
+  function parseGid(url) { const m = String(url || '').match(/[?&#]gid=(\d+)/); return m ? m[1] : '0'; }
+
+  // GViz JSONP loader (CORS 회피)
+  function gvizJsonp({ sheetUrl, gid, sheetName }) {
+    const id = parseSheetId(sheetUrl);
+    if (!id) return Promise.reject(new Error('Invalid sheet URL'));
+    const cb = '__hufs_gviz_cb_' + Math.random().toString(36).slice(2);
+    const params = [];
+    const g = gid ?? parseGid(sheetUrl);
+    if (g !== null && g !== undefined && String(g) !== '') params.push(`gid=${encodeURIComponent(g)}`);
+    if (sheetName) params.push(`sheet=${encodeURIComponent(sheetName)}`);
+    params.push(`tqx=out:json;responseHandler:${cb}`);
+    const src = `https://docs.google.com/spreadsheets/d/${id}/gviz/tq?` + params.join('&');
+    return new Promise((resolve, reject) => {
+      const script = document.createElement('script');
+      const timer = setTimeout(() => cleanup(new Error('GViz timeout')), 10000);
+      window[cb] = (data) => cleanup(null, data);
+      function cleanup(err, data) {
+        clearTimeout(timer); script.remove();
+        try { delete window[cb]; } catch (_) {}
+        if (err) reject(err); else resolve(data);
+      }
+      script.onerror = () => cleanup(new Error('GViz load error'));
+      script.src = src;
+      document.head.appendChild(script);
+    });
+  }
+
+  const normalizeKey = (s) => String(s || '').trim().toLowerCase().replace(/\s+/g, '');
+  function cellVal(c) {
+    if (!c) return '';
+    if (typeof c.v === 'string' || typeof c.v === 'number') return String(c.v);
+    return c.f ? String(c.f) : '';
+  }
+  function gvizToRowObjects(gviz) {
+    const cols = (gviz?.table?.cols || []).map((c) => normalizeKey(c.label || c.id || ''));
+    return (gviz?.table?.rows || []).map((r) => {
+      const cells = r.c || []; const obj = {};
+      cols.forEach((k, i) => (obj[k] = cellVal(cells[i]).trim()));
+      return obj;
+    });
+  }
+  function pick(row, keys) {
+    for (const k of keys) { const nk = normalizeKey(k); if (row[nk] && String(row[nk]).trim()) return String(row[nk]).trim(); }
+    return '';
+  }
+  function deriveSemester(row) {
+    const sem = pick(row, ['semester', 'term', '학기', '년도학기', 'yearsemester', 'sem']);
+    if (sem) return sem;
+    const build = pick(row, ['build', '학기(build)', '학기build', 'release', '버전', '제출학기']);
+    const m = String(build).match(/(20\d{2})[\s\-_.]*(1|2)\s*학기?/);
+    if (m) return `${m[1]}-${m[2]}`;
+    const m2 = String(build).match(/(20\d{2})\s*[-/.\s]\s*(1|2)\b/);
+    if (m2) return `${m2[1]}-${m2[2]}`;
+    return 'Other';
+  }
+  function semesterSortKey(sem) {
+    const m = String(sem).match(/(20\d{2})\s*[-/.\s]?\s*(1|2)\b/);
+    if (m) return Number(m[1]) * 10 + Number(m[2]);
+    const y = String(sem).match(/(20\d{2})/);
+    return y ? Number(y[1]) * 10 : 0;
+  }
+  function toProjectObj(row) {
+    return {
+      semester: deriveSemester(row),
+      name: pick(row, ['name', 'project', 'title', '프로젝트명', '게임명']),
+      dev: pick(row, ['dev', 'developer', 'team', 'author', '제작자', '팀']),
+      pitch: pick(row, ['one_line_pitch', 'pitch', 'summary', 'description', '설명', '한줄소개']),
+      url: pick(row, ['url', 'play', 'gameurl', 'link', 'deploy', 'playlink', '게임링크', '게임url']),
+      feedback: pick(row, ['feedback', 'feedbackurl', 'feedbacklink', 'feedback_link', 'form', 'googleform', '피드백', '피드백링크', '피드백url']),
+      thumb: pick(row, ['thumb', 'thumburl', 'thumbnail', 'thumbnailurl', 'thumbnail_link', 'thumbnaillink', 'image', 'imageurl', 'img', 'imgurl', 'cover', 'coverurl', '대표이미지', '대표이미지url', '썸네일', '썸네일url', '이미지', '이미지url']),
+      device: pick(row, ['device', 'platform', '환경', '플랫폼']) || 'PC',
+      status: pick(row, ['status', 'state', 'publish', '공개', '상태']) || 'LIVE',
+      build: pick(row, ['build', 'version', 'release', '빌드']) || 'BUILD',
+    };
+  }
+  const escapeHtml = (s) => String(s ?? '').replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;').replaceAll("'", '&#039;');
+  const escapeAttr = (s) => escapeHtml(String(s || '')).replaceAll('\n', ' ').trim();
+  function extractFirstUrl(raw) {
+    const s = String(raw || '').trim(); if (!s) return '';
+    const href = s.match(/href\s*=\s*["']([^"']+)["']/i); if (href) return href[1].trim();
+    const src = s.match(/src\s*=\s*["']([^"']+)["']/i); if (src) return src[1].trim();
+    const imgFn = s.match(/IMAGE\(\s*["']([^"']+)["']\s*(?:,\s*\d+\s*)?\)/i); if (imgFn) return imgFn[1].trim();
+    const url = s.match(/https?:\/\/[^\s)]+/i); return url ? url[0].trim() : '';
+  }
+  function resolveDriveUrl(url) {
+    const u = String(url || '').trim(); if (!u) return '';
+    let m = u.match(/drive\.google\.com\/file\/d\/([^\/]+)/i); if (m) return `https://drive.google.com/uc?export=view&id=${m[1]}`;
+    m = u.match(/drive\.google\.com\/open\?id=([^&]+)/i); if (m) return `https://drive.google.com/uc?export=view&id=${m[1]}`;
+    m = u.match(/drive\.google\.com\/uc\?.*id=([^&]+)/i); if (m) return `https://drive.google.com/uc?export=view&id=${m[1]}`;
+    return u;
+  }
+  const resolveThumbUrl = (raw) => { const e = extractFirstUrl(raw); return e ? resolveDriveUrl(e).replace(/\)$/, '') : ''; };
+  function statusClass(status) {
+    const v = String(status || '').toUpperCase();
+    if (v === 'LIVE' || v === 'PUBLIC' || v === 'PUBLISHED') return 'live';
+    if (v === 'DRAFT' || v === 'PRIVATE') return 'draft';
+    return '';
+  }
+
+  function projectCard(p) {
+    const el = document.createElement('article');
+    el.className = 'proj';
+    const thumb = resolveThumbUrl(p.thumb);
+    const fbOff = !p.feedback;
+    el.innerHTML = `
+      <div class="thumb">
+        ${thumb ? `<img src="${escapeAttr(thumb)}" alt="${escapeAttr(p.name || 'Project')}" loading="lazy" onerror="this.remove()">` : ''}
+        <span class="fallback">${escapeHtml(p.name || 'Project')}</span>
+        <span class="badge ${statusClass(p.status)}">${escapeHtml(p.status || p.build || 'BUILD')}</span>
+      </div>
+      <div class="body">
+        <h3>${escapeHtml(p.name || 'Project')}</h3>
+        <p class="dev">Dev · ${escapeHtml(p.dev || '-')}</p>
+        <p class="pitch">${escapeHtml(p.pitch || '')}</p>
+        <p class="tags">${escapeHtml(p.semester || 'Other')} · ${escapeHtml(p.device || '-')}</p>
+      </div>
+      <div class="actions">
+        <a class="btn primary ${!p.url ? 'off' : ''}" href="${!p.url ? '#' : escapeAttr(p.url)}" target="_blank" rel="noopener noreferrer">▶ PLAY</a>
+        <a class="btn ${fbOff ? 'off' : ''}" href="${fbOff ? '#' : escapeAttr(p.feedback)}" target="_blank" rel="noopener noreferrer">${fbOff ? 'FEEDBACK (N/A)' : '✎ FEEDBACK'}</a>
+      </div>`;
+    return el;
+  }
+  function message(title, body) {
+    const d = document.createElement('div'); d.className = 'msg';
+    d.innerHTML = `<strong>${title}</strong><p>${body}</p>`; return d;
+  }
+  function renderGrid(projects) {
+    const grid = $('#projectGrid'); grid.innerHTML = '';
+    if (!projects.length) { grid.appendChild(message('프로젝트가 없습니다.', '선택된 학기에 해당하는 프로젝트가 없거나, 시트가 비공개일 수 있습니다.')); return; }
+    projects.forEach((p) => grid.appendChild(projectCard(p)));
+  }
+
+  const state = { all: [], semester: '', page: 0 };
+  function getSemesters(list) {
+    const arr = Array.from(new Set(list.map((p) => p.semester || 'Other')));
+    arr.sort((a, b) => semesterSortKey(b) - semesterSortKey(a) || String(b).localeCompare(String(a)));
+    return arr;
+  }
+  function applyFilters() {
+    const filtered = state.all.filter((p) => !state.semester || p.semester === state.semester);
+    filtered.sort((a, b) => semesterSortKey(b.semester) - semesterSortKey(a.semester) || String(a.name).localeCompare(String(b.name)));
+    const total = filtered.length;
+    const totalPages = Math.max(1, Math.ceil(total / CONFIG.PAGE_SIZE));
+    state.page = Math.min(state.page, totalPages - 1);
+    const start = state.page * CONFIG.PAGE_SIZE;
+    $('#prevBtn').disabled = state.page <= 0;
+    $('#nextBtn').disabled = state.page >= totalPages - 1;
+    $('#pageMeta').textContent = `${total ? state.page + 1 : 0} / ${totalPages} · ${total} project(s)`;
+    $('#footHint').textContent = total ? 'TIP: The FEEDBACK button on each card takes you to a project-specific feedback link.' : '';
+    renderGrid(filtered.slice(start, start + CONFIG.PAGE_SIZE));
+  }
+  function renderSemesterSelect(semesters) {
+    const sel = $('#semesterSelect'); sel.innerHTML = '';
+    const all = document.createElement('option'); all.value = ''; all.textContent = 'All Semesters'; sel.appendChild(all);
+    semesters.forEach((s) => { const o = document.createElement('option'); o.value = s; o.textContent = s; sel.appendChild(o); });
+    state.semester = semesters[0] || ''; sel.value = state.semester;
+  }
+  const keep = (rows) => rows.map(toProjectObj)
+    .filter((p) => p.name || p.url || p.pitch || p.dev)
+    .filter((p) => !['HIDDEN', 'ARCHIVED'].includes(String(p.status || '').toUpperCase()));
+  async function loadProjects() {
+    const gid = parseGid(CONFIG.SHEET_URL) || CONFIG.PROJECTS_GID || '0';
+    try { return keep(gvizToRowObjects(await gvizJsonp({ sheetUrl: CONFIG.SHEET_URL, gid }))); } catch (e) {}
+    let lastErr = null;
+    for (const sheetName of CONFIG.PROJECTS_SHEET_CANDIDATES) {
+      try { return keep(gvizToRowObjects(await gvizJsonp({ sheetUrl: CONFIG.SHEET_URL, sheetName }))); } catch (e) { lastErr = e; }
+    }
+    throw lastErr || new Error('Failed to load projects');
+  }
+
+  $('#semesterSelect').addEventListener('change', (e) => { state.semester = e.target.value; state.page = 0; applyFilters(); });
+  $('#prevBtn').addEventListener('click', () => { state.page = Math.max(0, state.page - 1); applyFilters(); });
+  $('#nextBtn').addEventListener('click', () => { state.page += 1; applyFilters(); });
+
+  (async function boot() {
+    try {
+      state.all = await loadProjects();
+      renderSemesterSelect(getSemesters(state.all));
+      applyFilters();
+    } catch (e) {
+      $('#semesterSelect').innerHTML = '<option value="">(No data)</option>';
+      $('#prevBtn').disabled = true; $('#nextBtn').disabled = true; $('#pageMeta').textContent = '-';
+      const grid = $('#projectGrid'); grid.innerHTML = '';
+      grid.appendChild(message('프로젝트 데이터를 불러오지 못했습니다.', 'Google Sheet가 <b>링크가 있는 모든 사용자 보기</b> 상태인지, Projects(또는 Sheet1) 탭에 Project/Name, URL, Semester, Feedback 컬럼이 있는지 확인해 주세요.'));
+    }
+  })();
+</script>
+
+<style>
+  .about p { margin: 0 0 1rem; }
+  .h3 { margin: 0 0 0.5rem; font-size: 1.1rem; font-weight: 700; color: var(--navy); }
+  .muted { color: var(--muted); }
+  .small { font-size: 0.9rem; margin-top: 0.75rem !important; }
+  .center { text-align: center; }
+
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 1rem 2rem;
+    margin: var(--space-3) 0;
+  }
+  select, .pager button {
+    font: inherit;
+    font-size: 0.92rem;
+    color: var(--fg);
+    background: #fff;
+    border: 1px solid #cfcfcf;
+    border-radius: 0;
+    padding: 0.45rem 0.8rem;
+  }
+  select { min-width: 12rem; }
+  .pager { display: flex; align-items: center; gap: 0.75rem; font-size: 0.9rem; color: var(--muted); }
+  .pager button { cursor: pointer; padding: 0.35rem 0.75rem; }
+  .pager button:disabled { opacity: 0.35; cursor: default; }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: var(--space-3);
+  }
+  @media (max-width: 900px) { .grid { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 600px) { .grid { grid-template-columns: 1fr; } }
+
+  .grid :global(.proj) {
+    display: flex;
+    flex-direction: column;
+    border: 1px solid var(--line);
+    background: #fff;
+  }
+  .grid :global(.thumb) {
+    position: relative;
+    aspect-ratio: 16 / 9;
+    background: var(--band);
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+  }
+  .grid :global(.thumb img) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 1; }
+  .grid :global(.fallback) { color: var(--muted); font-size: 0.9rem; padding: 1rem; text-align: center; }
+  .grid :global(.badge) {
+    position: absolute; z-index: 2; top: 0.6rem; left: 0.6rem;
+    font-size: 0.7rem; font-weight: 700; letter-spacing: 0.06em;
+    padding: 0.15rem 0.5rem; background: var(--bar); color: #fff;
+  }
+  .grid :global(.badge.live) { background: var(--navy); }
+  .grid :global(.badge.draft) { background: #8a8a8a; }
+  .grid :global(.body) { padding: 1rem 1.1rem 0.5rem; flex: 1; }
+  .grid :global(.body h3) { margin: 0; font-size: 1.08rem; font-weight: 700; }
+  .grid :global(.dev) { margin: 0.1rem 0 0.6rem; font-size: 0.85rem; color: var(--navy); }
+  .grid :global(.pitch) { margin: 0 0 0.6rem; font-size: 0.93rem; color: var(--muted); line-height: 1.6; }
+  .grid :global(.tags) { margin: 0; font-size: 0.8rem; color: #8a8a8a; }
+  .grid :global(.actions) { display: grid; grid-template-columns: 1fr 1fr; border-top: 1px solid var(--line); }
+  .grid :global(.btn) {
+    text-align: center; padding: 0.7rem 0.5rem; font-size: 0.85rem; font-weight: 700;
+    text-decoration: none; color: var(--navy); letter-spacing: 0.03em;
+  }
+  .grid :global(.btn + .btn) { border-left: 1px solid var(--line); }
+  .grid :global(.btn.primary) { background: var(--navy); color: #fff; }
+  .grid :global(.btn.off) { pointer-events: none; opacity: 0.4; }
+  .grid :global(.msg) { grid-column: 1 / -1; border: 1px solid var(--line); padding: 1.25rem; }
+  .grid :global(.msg p) { margin: 0.4rem 0 0; color: var(--muted); font-size: 0.93rem; }
+  .hint { margin-top: var(--space-2); font-size: 0.85rem; color: #8a8a8a; }
+</style>

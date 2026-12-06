@@ -1,0 +1,63 @@
+# hyungseokseo.com 관리자 페이지 설정 (Sveltia CMS)
+# 저장하면 GitHub(hufsesports/hyungseokseo)에 커밋되고, Cloudflare가 1~2분 안에 사이트를 다시 배포합니다.
+
+backend:
+  name: github
+  repo: hufsesports/hyungseokseo
+  branch: main
+  # GitHub 로그인(OAuth)은 이 사이트의 /api/auth 함수가 처리합니다.
+  base_url: https://hyungseokseo.com
+  auth_endpoint: api/auth
+  commit_messages:
+    update: "관리자: {{collection}} 수정"
+    uploadMedia: "관리자: 사진 업로드 {{path}}"
+    deleteMedia: "관리자: 사진 삭제 {{path}}"
+
+site_url: https://hyungseokseo.com
+display_url: https://hyungseokseo.com
+
+media_folder: public/journey
+public_folder: /journey
+
+# 업로드한 사진을 브라우저에서 자동으로 webp로 변환하고 긴 변 1600px로 줄입니다.
+media_libraries:
+  default:
+    config:
+      transformations:
+        raster_image:
+          format: webp
+          quality: 82
+          width: 1600
+          height: 1600
+
+collections:
+  - name: site
+    label: 사이트 콘텐츠
+    files:
+      - name: journey
+        label: Journey 사진
+        file: src/data/journey.json
+        format: json
+        fields:
+          - name: items
+            label: 사진 목록
+            label_singular: 사진
+            widget: list
+            summary: "{{fields.year}} · {{fields.ko}}"
+            hint: 끌어서 순서를 바꿀 수 있습니다. 위에서부터 왼쪽→오른쪽 순서로 표시됩니다.
+            fields:
+              - name: image
+                label: 사진
+                widget: image
+              - name: year
+                label: 연도
+                widget: string
+                required: false
+              - name: ko
+                label: 설명 (국문)
+                widget: string
+                required: false
+              - name: en
+                label: 설명 (영문)
+                widget: string
+                required: false

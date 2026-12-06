@@ -1,0 +1,7 @@
+# 예전 주소 → Teaching 하위 페이지 (Cloudflare Pages)
+/qahub        /teaching/qahub/          301
+/qahub/       /teaching/qahub/          301
+/pte101       /teaching/pte101/         301
+/pte101/      /teaching/pte101/         301
+/pte101/welcome   /teaching/pte101/welcome/   301
+/pte101/welcome/  /teaching/pte101/welcome/   301

@@ -1,13 +1,13 @@
 ---
-import Base from '../../layouts/Base.astro';
-import Band from '../../components/Band.astro';
-import Hero from '../../components/Hero.astro';
+import Base from '../../../layouts/Base.astro';
+import Band from '../../../components/Band.astro';
+import Hero from '../../../components/Hero.astro';
 
 // 프로젝트 목록은 아래 구글 시트에서 불러옵니다(시트는 '링크가 있는 모든 사용자 보기' 상태여야 함).
 const SHEET_URL = 'https://docs.google.com/spreadsheets/d/1Frgi76kXVheMC1WnLWd1q5svEUqw7GFi6vFanCANZS8/edit?gid=0#gid=0';
 ---
-<Base current="QA Hub" title="QA Hub — Student Game QA & Feedback Hub | Seo Hyung Seok" description="Student game QA & feedback hub for the Esports Game Design and Production practicum at HUFS.">
-  <Hero title="Student Game QA & Feedback Hub" sub="HUFS Center for Open Research in Esports · QA HUB" compact />
+<Base current="Teaching" sub="QA Hub" title="QA Hub — Student Game QA & Feedback Hub | Seo Hyung Seok" description="Student game QA & feedback hub for the Esports Game Design and Production practicum at HUFS.">
+  <Hero slot="hero" title="Student Game QA & Feedback Hub" sub="HUFS Center for Open Research in Esports · QA HUB" compact />
 
   <Band title="About">
     <div class="cols-2 about">

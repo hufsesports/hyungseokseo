@@ -8,42 +8,56 @@ import { hero, intro, career, education, publications, focus, links } from '../d
 <Base current="Home">
   <Hero title={hero.tagline} title2={hero.tagline2} depth />
 
-  <Band title="Introduction" id="introduction">
-    <div class="cols-2 prose">
+  <!-- About = Introduction + Career + Education & Credentials -->
+  <Band title="About" id="about">
+    <div class="cols-2 prose" id="introduction">
       <div lang="en">{intro.en.map((p) => <p set:html={p} />)}</div>
       <div lang="ko">{intro.ko.map((p) => <p set:html={p} />)}</div>
     </div>
-  </Band>
 
-  <Band title="Career" id="career">
-    <ol class="tl">
-      {career.map((c) => (
-        <li>
-          <span class="d">{c.date}</span>
-          <div>
-            <p class="k">{c.ko}</p>
-            <p class="e">{c.en}</p>
-            {c.sub && (
-              <ul class="subtl">
-                {c.sub.map((x) => (
-                  <li><span class="d">{x.date}</span><span>{x.ko} <span class="e">· {x.en}</span></span></li>
-                ))}
-              </ul>
-            )}
-          </div>
-        </li>
-      ))}
-    </ol>
-  </Band>
+    <div class="about">
+      <div id="career">
+        <h3 class="sub-h">Career <span>경력</span></h3>
+        <ol class="tl">
+          {career.map((c) => (
+            <li>
+              <span class="d">{c.date}</span>
+              <div>
+                <p class="k">{c.ko}</p>
+                <p class="e">{c.en}</p>
+                {c.sub && (
+                  <ul class="subtl">
+                    {c.sub.map((x) => (
+                      <li><span class="d">{x.date}</span><span>{x.ko} <span class="e">· {x.en}</span></span></li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+            </li>
+          ))}
+        </ol>
+      </div>
 
-  <Band title="Education & Credentials" id="education">
-    <div class="cols-2">
-      <ul class="sq" lang="en">{education.en.map((c) => <li>{c}</li>)}</ul>
-      <ul class="sq" lang="ko">{education.ko.map((c) => <li>{c}</li>)}</ul>
+      <aside id="education">
+        <h3 class="sub-h">Education &amp; Credentials <span>학력·자격</span></h3>
+        <ul class="edu">
+          {education.map((x) => (
+            <li>
+              <p class="k" lang="ko">{x.ko}</p>
+              <p class="e" lang="en">{x.en}</p>
+            </li>
+          ))}
+        </ul>
+      </aside>
     </div>
   </Band>
 
-  <Band title="Research" id="research">
+  <Band title="Journey" id="journey">
+    <p class="center muted">Selected moments across coaching, league operations, strategy, education, and international standardization.</p>
+    <Journey />
+  </Band>
+
+  <Band title="Research & Publication" id="research">
     <div class="lead">
       <p class="headline">{focus.headline}</p>
       <p class="subline">{focus.sub}</p>
@@ -58,24 +72,30 @@ import { hero, intro, career, education, publications, focus, links } from '../d
         </div>
       ))}
     </div>
-  </Band>
 
-  <Band title="Publications" id="publications">
-    <div class="pubs">
-      <h3 class="h3">Papers · 논문</h3>
-      <ul class="sq">{publications.papers.map((x) => <li>{x}</li>)}</ul>
-      <h3 class="h3">Book · 저서</h3>
-      <ul class="sq">{publications.books.map((x) => <li>{x}</li>)}</ul>
-      <h3 class="h3">Research Projects · 연구 용역</h3>
-      <ul class="sq">{publications.projects.map((x) => <li>{x}</li>)}</ul>
-      <h3 class="h3">Presentations · 학회 발표</h3>
-      <ul class="sq">{publications.talks.map((x) => <li>{x}</li>)}</ul>
+    <div class="pubs" id="publications">
+      <div class="pubs-head">
+        <h3 class="sub-h">Publications <span>연구 실적</span></h3>
+        <a class="more" href={links.scholar} target="_blank" rel="noopener">Google Scholar →</a>
+      </div>
+      {publications.map((g) => (
+        <section class="pg">
+          <h4>{g.label}<span>{g.ko}</span></h4>
+          <ol>
+            {g.items.map((x) => (
+              <li>
+                <span class="y">{x.year}</span>
+                <div>
+                  <p class="t">{x.title}</p>
+                  {x.en && <p class="tr">{x.en}</p>}
+                  {(x.by || x.venue) && <p class="m">{[x.by, x.venue].filter(Boolean).join(' · ')}</p>}
+                </div>
+              </li>
+            ))}
+          </ol>
+        </section>
+      ))}
     </div>
-  </Band>
-
-  <Band title="Journey" id="journey">
-    <p class="center muted">Selected moments across coaching, league operations, strategy, education, and international standardization.</p>
-    <Journey />
   </Band>
 
   <Band title="Contact" id="contact">
@@ -100,33 +120,61 @@ import { hero, intro, career, education, publications, focus, links } from '../d
 </Base>
 
 <style>
+  /* ── 공통 소제목 ───────────── */
+  .sub-h {
+    display: flex;
+    align-items: baseline;
+    gap: 0.6rem;
+    margin: 0 0 1rem;
+    padding-bottom: 0.6rem;
+    border-bottom: 2px solid var(--navy);
+    color: var(--navy);
+    font-size: 1.15rem;
+    font-weight: 700;
+  }
+  .sub-h span { color: var(--muted); font-size: 0.9rem; font-weight: 500; }
+
+  /* ── About ─────────────────── */
+  .prose p { margin: 0 0 1rem; }
+  .prose :global(b) { font-weight: 700; }
+  .about {
+    display: grid;
+    grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr);
+    gap: var(--space-4);
+    margin-top: var(--space-4);
+  }
   .tl { margin: 0; padding: 0; list-style: none; }
   .tl > li {
     display: grid;
-    grid-template-columns: 11rem 1fr;
-    gap: 1.5rem;
-    padding: 0.9rem 0;
+    grid-template-columns: 8.5rem 1fr;
+    gap: 1.25rem;
+    padding: 0.85rem 0;
     border-bottom: 1px solid var(--line);
   }
-  .tl > li:first-child { border-top: 1px solid var(--line); }
-  .d { color: var(--navy); font-weight: 600; font-size: 0.9rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .d { color: var(--navy); font-weight: 600; font-size: 0.88rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
   .k { margin: 0; font-weight: 600; }
-  .e { margin: 0; color: var(--muted); font-size: 0.92rem; font-weight: 400; }
-  .subtl { margin: 0.6rem 0 0; padding: 0; list-style: none; font-size: 0.92rem; }
-  .subtl li { display: grid; grid-template-columns: 9.5rem 1fr; gap: 1rem; padding: 0.15rem 0; }
-  .subtl .d { font-weight: 500; font-size: 0.85rem; color: var(--muted); }
-  .pubs .h3:not(:first-child) { margin-top: var(--space-3); }
-  .pubs .sq li { padding: 0.3rem 0; }
-  @media (max-width: 760px) {
-    .tl > li { grid-template-columns: 1fr; gap: 0.2rem; }
-    .subtl li { grid-template-columns: 1fr; gap: 0; padding: 0.3rem 0; }
+  .e { margin: 0; color: var(--muted); font-size: 0.9rem; font-weight: 400; }
+  .subtl { margin: 0.6rem 0 0; padding: 0; list-style: none; font-size: 0.9rem; }
+  .subtl li { display: grid; grid-template-columns: 8.5rem 1fr; gap: 0.75rem; padding: 0.15rem 0; }
+  .subtl .d { font-weight: 500; font-size: 0.82rem; color: var(--muted); }
+
+  .edu { margin: 0; padding: 0; list-style: none; }
+  .edu li { padding: 0.85rem 0 0.85rem 1rem; border-bottom: 1px solid var(--line); position: relative; }
+  .edu li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 1.35rem;
+    width: 5px;
+    height: 5px;
+    background: var(--navy);
   }
-  .prose p { margin: 0 0 1rem; }
-  .prose :global(b) { font-weight: 700; }
+  .edu .k { line-height: 1.55; }
+  .edu .e { margin-top: 0.15rem; font-size: 0.85rem; line-height: 1.5; }
+
+  /* ── Research & Publication ── */
   .center { text-align: center; }
   .muted { color: var(--muted); }
-  .small { font-size: 0.9rem; }
-
   .lead { text-align: center; margin-bottom: var(--space-4); }
   .headline { margin: 0 0 0.75rem; font-size: 1.15rem; font-weight: 700; }
   .subline { margin: 0; font-size: 1.15rem; font-style: italic; }
@@ -145,7 +193,37 @@ import { hero, intro, career, education, publications, focus, links } from '../d
     border-bottom: 1px solid currentColor;
   }
 
+  .pubs { margin-top: var(--space-5); }
+  .pubs-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 1rem; border-bottom: 2px solid var(--navy); margin-bottom: 0.5rem; }
+  .pubs-head .sub-h { border: 0; margin: 0; }
+  .pubs-head .more { margin: 0 0 0.7rem; }
+  .pg {
+    display: grid;
+    grid-template-columns: 11rem 1fr;
+    gap: 1.5rem;
+    padding: 1.25rem 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .pg h4 { margin: 0; font-size: 1rem; font-weight: 700; line-height: 1.4; }
+  .pg h4 span { display: block; color: var(--muted); font-size: 0.85rem; font-weight: 500; }
+  .pg ol { margin: 0; padding: 0; list-style: none; display: grid; gap: 0.9rem; }
+  .pg li { display: grid; grid-template-columns: 4.5rem 1fr; gap: 0.75rem; }
+  .y { color: var(--navy); font-weight: 600; font-size: 0.88rem; font-variant-numeric: tabular-nums; padding-top: 0.1rem; }
+  .t { margin: 0; font-weight: 600; line-height: 1.55; }
+  .tr { margin: 0.1rem 0 0; font-style: italic; color: var(--fg); font-size: 0.92rem; line-height: 1.5; }
+  .m { margin: 0.2rem 0 0; color: var(--muted); font-size: 0.88rem; line-height: 1.5; }
+
   .h3 { margin: 0 0 0.5rem; font-size: 1.1rem; font-weight: 700; color: var(--navy); }
   .kv { margin: 0 0 1rem; }
   .kv a, .sq a { color: var(--fg); text-underline-offset: 3px; }
+
+  @media (max-width: 860px) {
+    .about { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 760px) {
+    .tl > li, .subtl li { grid-template-columns: 1fr; gap: 0.1rem; }
+    .subtl li { padding: 0.3rem 0; }
+    .pg { grid-template-columns: 1fr; gap: 0.75rem; }
+    .pg li { grid-template-columns: 1fr; gap: 0; }
+  }
 </style>

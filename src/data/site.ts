@@ -8,14 +8,20 @@ export const links = {
   emailPersonal: 'snupe96@gmail.com',
 };
 
-export const nav = [
-  { label: 'Home', href: '/' },
-  { label: 'Research', href: '/#research' },
-  { label: 'Publications', href: '/#publications' },
+// 상단 메뉴. children이 있으면 드롭다운(모바일에서는 해당 페이지 상단의 하위 메뉴)으로 보입니다.
+export const nav: { label: string; href: string; children?: { label: string; href: string }[] }[] = [
+  { label: 'About', href: '/#about' },
   { label: 'Journey', href: '/#journey' },
-  { label: 'Teaching', href: '/teaching/' },
-  { label: 'T1A PTE', href: '/pte101/' },
-  { label: 'QA Hub', href: '/qahub/' },
+  { label: 'Research & Publication', href: '/#research' },
+  {
+    label: 'Teaching',
+    href: '/teaching/',
+    children: [
+      { label: 'Courses', href: '/teaching/' },
+      { label: 'QA Hub', href: '/teaching/qahub/' },
+      { label: 'T1A PTE 101', href: '/teaching/pte101/' },
+    ],
+  },
   { label: 'Contact', href: '/#contact' },
 ];
 
@@ -68,45 +74,62 @@ export const career: { date: string; ko: string; en: string; sub?: { date: strin
   { date: '2002.08 – 2005.03', ko: 'POS e스포츠팀 전략코치', en: 'Strategy Coach, POS esports team' },
 ];
 
-export const education = {
-  en: [
-    'Ph.D. Program (in progress), Department of Global Sports, HUFS',
-    'M.S., Department of Global Sports, HUFS',
-    'B.A., Seoul National University',
-    'Secondary School Teacher Certificate in Physical Education, Grade 2 (Ministry of Education)',
-    'Sports Management Certificate (Ministry of Culture, Sports and Tourism)',
-    "Minister's Commendation, Ministry of Culture, Sports and Tourism — for contributing to the founding of the Korea Disabled Esports Federation",
-  ],
-  ko: [
-    '한국외국어대학교 글로벌스포츠학과 박사과정 재학',
-    '한국외국어대학교 글로벌스포츠학과 석사',
-    '서울대학교 학사',
-    '2급 체육 정교사 자격 (교육부)',
-    '스포츠경영관리사 자격 (문화체육관광부)',
-    '문화체육관광부 장관 표창 (대한장애인e스포츠연맹 설립 기여)',
-  ],
-};
+// 학력·자격: 영문(en)과 국문(ko)을 한 줄씩 짝지어 씁니다.
+export const education: { en: string; ko: string }[] = [
+  { en: 'Ph.D. Program (in progress), Department of Global Sports, HUFS', ko: '한국외국어대학교 글로벌스포츠학과 박사과정 재학' },
+  { en: 'M.S., Department of Global Sports, HUFS', ko: '한국외국어대학교 글로벌스포츠학과 석사' },
+  { en: 'B.A., Seoul National University', ko: '서울대학교 학사' },
+  { en: 'Secondary School Teacher Certificate in Physical Education, Grade 2 (Ministry of Education)', ko: '2급 체육 정교사 자격 (교육부)' },
+  { en: 'Sports Management Certificate (Ministry of Culture, Sports and Tourism)', ko: '스포츠경영관리사 자격 (문화체육관광부)' },
+  {
+    en: "Minister's Commendation, Ministry of Culture, Sports and Tourism — for contributing to the founding of the Korea Disabled Esports Federation",
+    ko: '문화체육관광부 장관 표창 (대한장애인e스포츠연맹 설립 기여)',
+  },
+];
 
-// 원문 표기 그대로
-export const publications = {
-  papers: [
-    '박성희, 서형석, 황주희 (2023). e스포츠의 지속발전을 위한 교육 커리큘럼 제안: 한국과 미국의 비교를 중심으로.',
-    '박성희, 서형석, 박세진 (2024). Stacey의 의사결정 이론에 근거한 e스포츠 교육커리큘럼 발전 방안.',
-    '한국 e스포츠 이해관계자의 관계변화에 대한 탐색적 연구 (An exploratory study of changing relationships among Korean esports stakeholders).',
-    'Lee, Y. H., Seo, H., Park, S., & Hwang, J. H. Promoting Stretching Engagement through Health Belief Model-Based Nudges: The Effectiveness of Threat vs. Benefit-Based Nudge Messages.',
-  ],
-  books: [
-    'Esports Business Management (Rick Smith; Eds. David P. Hedlund, Gil Fried) — 번역 박성희, 서형석.',
-  ],
-  projects: [
-    '디지털 세대 도래에 따른 중고교 내 이스포츠 활동 도입 타당성 조사 및 전략 수립 연구 (2024). (사)한국e스포츠협회.',
-    '국제 e스포츠 대회 개최·운영 지침 연구 및 ISO 표준 개발 (2025). (사)한국e스포츠협회.',
-  ],
-  talks: [
-    '서형석. e스포츠산업의 발전과제와 전망. 한국융합과학회 국제학술대회, 2023.12.',
-    'Seo Hyung Seok. An Exploratory Study of Changing Relationships Among Korean Esports Stakeholders. World Congress on Kinesiology & Sport Science, 2025.',
-  ],
-};
+// 연구 실적. 최신순. year가 없으면 비워 둡니다(화면에 표시 안 됨).
+type Pub = { year?: string; title: string; en?: string; by?: string; venue?: string };
+export const publications: { label: string; ko: string; items: Pub[] }[] = [
+  {
+    label: 'Journal Articles',
+    ko: '논문',
+    items: [
+      { year: '2024', title: 'Stacey의 의사결정 이론에 근거한 e스포츠 교육커리큘럼 발전 방안', by: '박성희, 서형석, 박세진' },
+      { year: '2023', title: 'e스포츠의 지속발전을 위한 교육 커리큘럼 제안: 한국과 미국의 비교를 중심으로', by: '박성희, 서형석, 황주희' },
+      { title: '한국 e스포츠 이해관계자의 관계변화에 대한 탐색적 연구', en: 'An exploratory study of changing relationships among Korean esports stakeholders' },
+      {
+        title: 'Promoting Stretching Engagement through Health Belief Model-Based Nudges: The Effectiveness of Threat vs. Benefit-Based Nudge Messages',
+        by: 'Lee, Y. H., Seo, H., Park, S., & Hwang, J. H.',
+      },
+    ],
+  },
+  {
+    label: 'Research Projects',
+    ko: '연구 용역',
+    items: [
+      { year: '2025', title: '국제 e스포츠 대회 개최·운영 지침 연구 및 ISO 표준 개발', venue: '(사)한국e스포츠협회' },
+      { year: '2024', title: '디지털 세대 도래에 따른 중고교 내 이스포츠 활동 도입 타당성 조사 및 전략 수립 연구', venue: '(사)한국e스포츠협회' },
+    ],
+  },
+  {
+    label: 'Presentations',
+    ko: '학회 발표',
+    items: [
+      {
+        year: '2025',
+        title: 'An Exploratory Study of Changing Relationships Among Korean Esports Stakeholders',
+        by: 'Seo Hyung Seok',
+        venue: 'World Congress on Kinesiology & Sport Science',
+      },
+      { year: '2023.12', title: 'e스포츠산업의 발전과제와 전망', by: '서형석', venue: '한국융합과학회 국제학술대회' },
+    ],
+  },
+  {
+    label: 'Translated Book',
+    ko: '역서',
+    items: [{ title: 'Esports Business Management', by: 'Rick Smith; Eds. David P. Hedlund, Gil Fried', venue: '번역 박성희, 서형석' }],
+  },
+];
 
 export const focus = {
   headline: 'Experiment. Production. Education.',
@@ -132,7 +155,7 @@ export const focus = {
         'Iteration and deployment workflows',
         'AI-assisted production',
       ],
-      href: '/qahub/',
+      href: '/teaching/qahub/',
     },
     {
       title: 'Education & Curriculum',

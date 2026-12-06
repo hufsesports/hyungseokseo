@@ -7,9 +7,12 @@ interface Props {
   description?: string;
   /** 현재 메뉴 (nav의 label) */
   current?: string;
+  /** 현재 하위 메뉴 (nav children의 label) — 예: Teaching 아래 'QA Hub' */
+  sub?: string;
 }
 
-const { title, description, current = 'Home' } = Astro.props;
+const { title, description, current = 'Home', sub } = Astro.props;
+const subnav = nav.find((n) => n.label === current)?.children;
 const pageTitle = title ?? meta.title;
 const pageDesc = description ?? meta.description;
 const site = Astro.site?.origin ?? 'https://hyungseokseo.com';
@@ -46,17 +49,40 @@ const person = {
     <script type="application/ld+json" set:html={JSON.stringify(person)} />
   </head>
   <body>
-    <header class="bar">
+    <header class="bar" data-bar>
       <div class="wrap bar-in">
         <a href="/" class="brand">aficionado</a>
-        <nav>
-          {nav.map((n) => (
-            <a href={n.href} class={n.label === current ? 'on' : undefined}>{n.label}</a>
-          ))}
+        <nav aria-label="Main">
+          {nav.map((n) =>
+            n.children ? (
+              <div class="dd">
+                <a href={n.href} class={n.label === current ? 'on' : undefined} aria-haspopup="true">
+                  {n.label}<svg class="caret" viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4" /></svg>
+                </a>
+                <div class="menu">
+                  {n.children.map((c) => (
+                    <a href={c.href} class={n.label === current && c.label === sub ? 'on' : undefined}>{c.label}</a>
+                  ))}
+                </div>
+              </div>
+            ) : (
+              <a href={n.href} data-sec={n.href.startsWith('/#') ? n.href.slice(2) : undefined} class={n.label === current ? 'on' : undefined}>{n.label}</a>
+            )
+          )}
         </nav>
       </div>
     </header>
     <main>
+      <slot name="hero" />
+      {subnav && (
+        <nav class="subnav" aria-label={`${current} pages`}>
+          <div class="wrap subnav-in">
+            {subnav.map((c) => (
+              <a href={c.href} class={c.label === sub ? 'on' : undefined} aria-current={c.label === sub ? 'page' : undefined}>{c.label}</a>
+            ))}
+          </div>
+        </nav>
+      )}
       <slot />
     </main>
     <footer class="foot">
@@ -65,6 +91,34 @@ const person = {
         <p class="c">© {new Date().getFullYear()} Seo Hyung Seok. All rights reserved.</p>
       </div>
     </footer>
+    <script>
+      // 히어로 위에서는 투명, 스크롤하면 진한 바로 바뀝니다.
+      const bar = document.querySelector<HTMLElement>('[data-bar]');
+      const hero = document.querySelector<HTMLElement>('[data-hero]');
+      if (bar) {
+        const onScroll = () => {
+          const edge = hero ? hero.offsetHeight - bar.offsetHeight - 8 : 0;
+          bar.classList.toggle('solid', window.scrollY > edge);
+        };
+        window.addEventListener('scroll', onScroll, { passive: true });
+        onScroll();
+      }
+      // 홈에서는 보고 있는 섹션의 메뉴를 강조합니다.
+      const links = [...document.querySelectorAll<HTMLAnchorElement>('nav a[data-sec]')];
+      const secs = links.map((a) => document.getElementById(a.dataset.sec!)).filter(Boolean) as HTMLElement[];
+      if (location.pathname === '/' && secs.length && 'IntersectionObserver' in window) {
+        const io = new IntersectionObserver(
+          (entries) => {
+            for (const e of entries) {
+              if (!e.isIntersecting) continue;
+              links.forEach((a) => a.classList.toggle('on', a.dataset.sec === e.target.id));
+            }
+          },
+          { rootMargin: '-45% 0px -50% 0px' }
+        );
+        secs.forEach((s) => io.observe(s));
+      }
+    </script>
   </body>
 </html>
 
@@ -72,32 +126,103 @@ const person = {
   .bar {
     position: sticky;
     top: 0;
-    z-index: 10;
-    background: var(--bar);
+    z-index: 20;
+    height: var(--bar-h);
     color: #fff;
+    background: linear-gradient(to bottom, rgba(8, 14, 22, 0.55), rgba(8, 14, 22, 0));
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    transition: background-color 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+  }
+  .bar.solid {
+    background-color: rgba(13, 22, 33, 0.94);
+    border-bottom-color: transparent;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.18);
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
   }
   .bar-in {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: var(--space-3);
-    height: 56px;
+    height: 100%;
   }
   .brand {
     font-weight: 700;
     font-size: 1.15rem;
+    letter-spacing: 0.01em;
     text-decoration: none;
     white-space: nowrap;
   }
-  nav { display: flex; gap: 1.6rem; overflow-x: auto; scrollbar-width: none; }
-  nav a {
-    color: #d0d0d0;
+  .bar nav { display: flex; align-items: center; gap: 1.75rem; height: 100%; }
+  .bar nav a {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    color: rgba(255, 255, 255, 0.72);
     text-decoration: none;
     font-size: 0.92rem;
     white-space: nowrap;
+    transition: color 0.15s ease;
   }
-  nav a:hover, nav a.on { color: #fff; }
-  nav a.on { font-weight: 700; }
+  .bar nav > a, .dd > a { height: 100%; }
+  .bar nav > a::after, .dd > a::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 2px;
+    background: #fff;
+    transform: scaleX(0);
+    transition: transform 0.2s ease;
+  }
+  .bar nav a:hover, .bar nav a.on { color: #fff; }
+  .bar nav a.on { font-weight: 700; }
+  .bar nav > a.on::after, .dd > a.on::after { transform: scaleX(1); }
+  .caret { width: 9px; height: 6px; fill: none; stroke: currentColor; stroke-width: 1.6; transition: transform 0.2s ease; }
+
+  .dd { position: relative; height: 100%; display: flex; align-items: center; }
+  .menu {
+    position: absolute;
+    top: 100%;
+    left: 50%;
+    min-width: 11rem;
+    padding: 0.4rem 0;
+    background: rgba(13, 22, 33, 0.97);
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.28);
+    opacity: 0;
+    visibility: hidden;
+    transform: translate(-50%, -4px);
+    transition: opacity 0.15s ease, transform 0.15s ease, visibility 0.15s;
+  }
+  .dd:hover .menu, .dd:focus-within .menu { opacity: 1; visibility: visible; transform: translate(-50%, 0); }
+  .dd:hover .caret, .dd:focus-within .caret { transform: rotate(180deg); }
+  .bar .menu a { display: block; padding: 0.55rem 1.1rem; font-size: 0.88rem; }
+  .bar .menu a:hover { background: rgba(255, 255, 255, 0.06); }
+  .bar .menu a.on { font-weight: 700; box-shadow: inset 2px 0 0 #fff; }
+
+  /* Teaching 등 하위 메뉴 */
+  .subnav {
+    position: sticky;
+    top: var(--bar-h);
+    z-index: 15;
+    background: #fff;
+    border-bottom: 1px solid var(--line);
+  }
+  .subnav-in { display: flex; justify-content: center; gap: 2rem; overflow-x: auto; scrollbar-width: none; }
+  .subnav a {
+    padding: 0.85rem 0 0.75rem;
+    border-bottom: 2px solid transparent;
+    color: var(--muted);
+    font-size: 0.92rem;
+    font-weight: 500;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  .subnav a:hover { color: var(--fg); }
+  .subnav a.on { color: var(--navy); font-weight: 700; border-bottom-color: var(--navy); }
 
   .foot {
     margin-top: var(--space-5);
@@ -110,7 +235,19 @@ const person = {
   .foot .c { margin-top: var(--space-2); }
 
   @media (max-width: 760px) {
-    .bar-in { height: auto; flex-direction: column; align-items: flex-start; gap: 0.25rem; padding-top: 0.6rem; padding-bottom: 0.6rem; }
-    nav { gap: 1.1rem; width: 100%; }
+    .bar-in { gap: 1rem; }
+    .brand { font-size: 1.05rem; }
+    .bar nav {
+      gap: 1.1rem;
+      min-width: 0;
+      overflow-x: auto;
+      scrollbar-width: none;
+      -webkit-mask-image: linear-gradient(to right, transparent 0, #000 0.75rem, #000 calc(100% - 1.25rem), transparent);
+      mask-image: linear-gradient(to right, transparent 0, #000 0.75rem, #000 calc(100% - 1.25rem), transparent);
+      padding: 0 0.75rem;
+    }
+    .bar nav a { font-size: 0.88rem; }
+    .caret, .menu { display: none; }
+    .subnav-in { justify-content: flex-start; gap: 1.5rem; }
   }
 </style>

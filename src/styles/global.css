@@ -4,7 +4,8 @@
   --fg: #222222;
   --muted: #666666;
   --navy: #0d3a66;
-  --bar: #1c2127;
+  --bar: #0d1621;
+  --bar-h: 60px;
   --band: #e4e4e4;
   --line: #e2e2e2;
   --bg: #ffffff;
@@ -19,7 +20,7 @@
 }
 
 *, *::before, *::after { box-sizing: border-box; }
-html { -webkit-text-size-adjust: 100%; scroll-padding-top: 64px; scroll-behavior: smooth; }
+html { -webkit-text-size-adjust: 100%; scroll-padding-top: calc(var(--bar-h) + 8px); scroll-behavior: smooth; }
 
 body {
   margin: 0;

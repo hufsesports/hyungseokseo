@@ -1,7 +1,7 @@
 ---
-import Base from '../../../layouts/Base.astro';
-import Hero from '../../../components/Hero.astro';
-import { parts, COMP, LEVELS, ACTIONS, PERIODS, endpoint } from '../../../data/pte101';
+import Base from '../../../../layouts/Base.astro';
+import Hero from '../../../../components/Hero.astro';
+import { parts, COMP, LEVELS, ACTIONS, PERIODS, endpoint } from '../../../../data/pte101';
 
 const pad = (i: number) => String(i + 1).padStart(2, '0');
 
@@ -24,11 +24,11 @@ for (const p of parts) {
 }
 const rule = (t: string, n?: number) => ({ single: '1개 선택', multi: '복수 선택', multiN: `${n}개 선택`, text: '' } as Record<string, string>)[t];
 ---
-<Base current="T1A PTE" title="웰컴과제 — T1A PTE 101" description="나의 e스포츠 커리어 맵 & 역량 로드맵">
-  <Hero title="웰컴과제" sub="나의 e스포츠 커리어 맵 & 역량 로드맵" compact />
+<Base current="Teaching" sub="T1A PTE 101" title="웰컴과제 — T1A PTE 101" description="나의 e스포츠 커리어 맵 & 역량 로드맵">
+  <Hero slot="hero" title="웰컴과제" sub="나의 e스포츠 커리어 맵 & 역량 로드맵" compact />
 
   <div class="wrap intro">
-    <p><a href="/pte101/" class="back">← T1A PTE 101</a></p>
+    <p><a href="/teaching/pte101/" class="back">← T1A PTE 101</a></p>
     <ul class="info">
       <li><b>제출</b> 11/28(토) 23:59</li>
       <li><b>소요</b> 약 10분 · 대부분 클릭으로 선택</li>

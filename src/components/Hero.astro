@@ -1,14 +1,21 @@
 ---
-// depth: 메인 히어로용 은은한 3D(마우스 시차·원근·광택). 움직임 줄이기 설정이면 자동으로 꺼짐.
+// depth: 메인 히어로용 3D(마우스 시차·원근·광택 + 돌출 글자가 마우스 방향으로 기움). 움직임 줄이기 설정이면 자동으로 꺼짐.
+// 상단 메뉴(투명)가 히어로 위에 겹쳐지도록 히어로를 메뉴 높이만큼 끌어올립니다.
 interface Props { title: string; title2?: string; sub?: string; tagline?: string; image?: string; compact?: boolean; depth?: boolean }
 const { title, title2, sub, tagline, image = '/hero.webp', compact = false, depth = false } = Astro.props;
+// 두 줄로 쌓을 때는 둘째 줄 앞의 ':'를 뺍니다.
+const line2 = title2?.replace(/^\s*:\s*/, '');
 ---
 <section class:list={['hero', { compact, depth }]} style={`--img:url(${image})`} data-hero>
   <div class="bg" aria-hidden="true"></div>
   <div class="shade" aria-hidden="true"></div>
   {depth && <div class="glare" aria-hidden="true"></div>}
   <div class="box">
-    <h1>{title}{title2 && <span class="l2">{title2}</span>}</h1>
+    <h1>
+      <span class="l1">{title}</span>
+      {line2 && <span class="sr">: </span>}
+      {line2 && <span class="l2">{line2}</span>}
+    </h1>
     {sub && <p class="sub">{sub}</p>}
     {tagline && <p class="tagline">{tagline}</p>}
   </div>
@@ -52,37 +59,85 @@ const { title, title2, sub, tagline, image = '/hero.webp', compact = false, dept
     --nx: 0;
     --ny: 0;
     --sy: 0;
+    /* 돌출 방향: 마우스 반대쪽으로 기울어집니다 */
+    --ex: calc(var(--nx) * -1.6px);
+    --ey: calc(1px + var(--ny) * -1.2px);
     position: relative;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    min-height: 380px;
-    padding: var(--space-4) var(--space-3);
+    min-height: calc(var(--bar-h) + 180px);
+    margin-top: calc(-1 * var(--bar-h));
+    padding: calc(var(--bar-h) + 1.5rem) var(--space-3) 1.75rem;
     overflow: hidden;
     color: #fff;
     text-align: center;
     isolation: isolate;
   }
-  .hero.compact { min-height: 260px; }
   .bg, .shade, .glare { position: absolute; inset: 0; z-index: -1; }
   .bg { background: var(--img) center / cover no-repeat; }
-  .shade { background: rgba(16, 26, 38, 0.78); }
+  .shade {
+    background: linear-gradient(to bottom, rgba(10, 17, 26, 0.92) 0, rgba(16, 26, 38, 0.78) calc(var(--bar-h) + 2rem), rgba(13, 22, 33, 0.86));
+  }
 
   .box { max-width: 920px; width: 100%; }
   h1 {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
     margin: 0;
-    font-size: clamp(1.3rem, 5.6vw, 3rem);
-    font-weight: 400;
-    letter-spacing: -0.01em;
-    line-height: 1.2;
+    line-height: 1.1;
   }
-  .l2 { display: block; }
-  .sub { margin: 0.5rem 0 0; font-size: 1.05rem; color: #d8dde3; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+  /* ── 3D 돌출 글자 ─────────────────── */
+  .l1 {
+    font-size: clamp(1.6rem, 5vw, 2.6rem);
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    color: #ffffff;
+    text-shadow:
+      calc(var(--ex) * 1) calc(var(--ey) * 1) 0 #d6dee8,
+      calc(var(--ex) * 2) calc(var(--ey) * 2) 0 #bcc8d6,
+      calc(var(--ex) * 3) calc(var(--ey) * 3) 0 #a3b3c5,
+      calc(var(--ex) * 4) calc(var(--ey) * 4) 0 #8b9db3,
+      calc(var(--ex) * 5) calc(var(--ey) * 5) 0 #7489a1,
+      calc(var(--ex) * 6) calc(var(--ey) * 6) 0 #5f748d,
+      calc(var(--ex) * 7) calc(var(--ey) * 7) 1px rgba(0, 0, 0, 0.35),
+      calc(var(--ex) * 9) calc(var(--ey) * 10) 10px rgba(0, 0, 0, 0.4),
+      calc(var(--ex) * 14) calc(var(--ey) * 18) 26px rgba(0, 0, 0, 0.45);
+  }
+  .l2 {
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+    margin-top: 0.85rem;
+    font-size: clamp(0.82rem, 1.9vw, 1.12rem);
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: #e6ecf3;
+    text-shadow:
+      calc(var(--ex) * 0.6) calc(var(--ey) * 1) 0 #7f93ab,
+      calc(var(--ex) * 1.2) calc(var(--ey) * 2) 0 #566b84,
+      0 4px 10px rgba(0, 0, 0, 0.5);
+  }
+  .l2::before, .l2::after {
+    content: '';
+    width: clamp(1.25rem, 4vw, 2.75rem);
+    height: 1px;
+    background: linear-gradient(to right, transparent, rgba(255, 255, 255, 0.6));
+  }
+  .l2::after { background: linear-gradient(to left, transparent, rgba(255, 255, 255, 0.6)); }
+
+  /* 하위 페이지(compact): 한 줄 제목은 조금 작게 */
+  .compact .l1 { font-size: clamp(1.4rem, 4.2vw, 2.2rem); }
+  .sub { margin: 0.9rem 0 0; font-size: 1rem; color: #d8dde3; }
   .tagline { margin: 0.75rem 0 0; font-size: 1.05rem; font-style: italic; color: #e9edf1; }
 
-  /* ── 3D ───────────────────────────── */
-  .depth { perspective: 1100px; min-height: 440px; }
+  /* ── 메인 히어로: 원근·시차 ─────────── */
+  .depth { perspective: 900px; min-height: calc(var(--bar-h) + 220px); }
   .depth .bg {
     inset: -8%;
     transform:
@@ -96,13 +151,13 @@ const { title, title2, sub, tagline, image = '/hero.webp', compact = false, dept
   .depth.live .bg { animation-play-state: paused; }
   .depth .shade {
     background:
-      radial-gradient(120% 90% at 50% 45%, rgba(16, 26, 38, 0.62), rgba(10, 16, 24, 0.9));
+      linear-gradient(to bottom, rgba(8, 14, 22, 0.75), transparent calc(var(--bar-h) + 3rem)),
+      radial-gradient(120% 110% at 50% 60%, rgba(16, 26, 38, 0.6), rgba(10, 16, 24, 0.92));
   }
   .depth .glare {
-    z-index: -1;
     background: radial-gradient(
-      40% 55% at calc(50% + var(--nx) * 60%) calc(40% + var(--ny) * 60%),
-      rgba(255, 255, 255, 0.10),
+      40% 60% at calc(50% + var(--nx) * 60%) calc(55% + var(--ny) * 60%),
+      rgba(255, 255, 255, 0.12),
       transparent 70%
     );
     mix-blend-mode: screen;
@@ -111,16 +166,13 @@ const { title, title2, sub, tagline, image = '/hero.webp', compact = false, dept
     transform-style: preserve-3d;
     transform:
       translate3d(calc(var(--nx) * 10px), calc(var(--ny) * 6px - var(--sy) * 0.12px), 40px)
-      rotateY(calc(var(--nx) * 7deg))
-      rotateX(calc(var(--ny) * -6deg));
+      rotateY(calc(var(--nx) * 9deg))
+      rotateX(calc(var(--ny) * -8deg));
     will-change: transform;
   }
-  .depth h1 {
-    text-shadow:
-      0 1px 0 rgba(255, 255, 255, 0.08),
-      calc(var(--nx) * -10px) calc(var(--ny) * -8px + 10px) 28px rgba(0, 0, 0, 0.45);
-  }
-  .depth .l2 { transform: translateZ(24px); }
+  .depth h1 { transform-style: preserve-3d; }
+  .depth .l1 { font-size: clamp(2.1rem, 6.4vw, 3.6rem); transform: translateZ(30px); }
+  .depth .l2 { transform: translateZ(12px); }
   @keyframes drift {
     from { translate: -1.5% -1%; }
     to { translate: 1.5% 1%; }
@@ -129,7 +181,8 @@ const { title, title2, sub, tagline, image = '/hero.webp', compact = false, dept
     .depth .bg { animation: none; }
   }
   @media (max-width: 760px) {
-    .hero { min-height: 300px; }
-    .depth { min-height: 340px; }
+    .hero { min-height: calc(var(--bar-h) + 150px); padding-left: var(--space-2); padding-right: var(--space-2); }
+    .depth { min-height: calc(var(--bar-h) + 170px); }
+    .l2 { letter-spacing: 0.1em; gap: 0.6rem; }
   }
 </style>

@@ -24,7 +24,7 @@ export const course = {
     { w: '12주', date: '02/21', topic: '기말과제 발표 & 수료식', note: '' },
   ],
   assignments: [
-    { name: '웰컴과제', title: '나의 e스포츠 커리어 맵 & 역량 로드맵', due: '11/28(토) 23:59', href: '/pte101/welcome/', open: true },
+    { name: '웰컴과제', title: '나의 e스포츠 커리어 맵 & 역량 로드맵', due: '11/28(토) 23:59', href: '/teaching/pte101/welcome/', open: true },
     { name: '중간과제', title: 'e스포츠 산업 구조 분석 리포트', due: '6주차 안내', href: '', open: false },
     { name: '기말과제', title: '커리어 포트폴리오', due: '10주차 안내', href: '', open: false },
   ],

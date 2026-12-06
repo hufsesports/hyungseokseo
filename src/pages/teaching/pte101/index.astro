@@ -1,11 +1,11 @@
 ---
-import Base from '../../layouts/Base.astro';
-import Band from '../../components/Band.astro';
-import Hero from '../../components/Hero.astro';
-import { course as c } from '../../data/pte101';
+import Base from '../../../layouts/Base.astro';
+import Band from '../../../components/Band.astro';
+import Hero from '../../../components/Hero.astro';
+import { course as c } from '../../../data/pte101';
 ---
-<Base current="T1A PTE" title="T1A PTE 101 — Seo Hyung Seok" description={c.intro}>
-  <Hero title={c.title} sub={c.sub} compact />
+<Base current="Teaching" sub="T1A PTE 101" title="T1A PTE 101 — Seo Hyung Seok" description={c.intro}>
+  <Hero slot="hero" title={c.title} sub={c.sub} compact />
 
   <Band title="Course">
     <p class="center">{c.intro}</p>

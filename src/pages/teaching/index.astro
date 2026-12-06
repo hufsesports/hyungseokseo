@@ -4,8 +4,8 @@ import Band from '../../components/Band.astro';
 import Hero from '../../components/Hero.astro';
 import { teaching as t } from '../../data/teaching';
 ---
-<Base current="Teaching" title="Teaching — Seo Hyung Seok (Henry Seo)" description={t.intro}>
-  <Hero title={t.title} sub={t.tagline} compact />
+<Base current="Teaching" sub="Courses" title="Teaching — Seo Hyung Seok (Henry Seo)" description={t.intro}>
+  <Hero slot="hero" title={t.title} sub={t.tagline} compact />
 
   <Band title="Course Map">
     <p class="center">{t.intro}</p>

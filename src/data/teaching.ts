@@ -93,7 +93,7 @@ export const teaching = {
             'Build and ship a playable prototype with iterative testing and feedback integration.',
             'Publish and present the final build alongside a production postmortem.',
           ],
-          link: { label: 'Student QA Hub', href: '/qahub/' },
+          link: { label: 'Student QA Hub', href: '/teaching/qahub/' },
         },
         {
           name: 'Esports Event Planning & Operations Practicum',

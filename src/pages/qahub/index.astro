@@ -136,7 +136,12 @@ const SHEET_URL = 'https://docs.google.com/spreadsheets/d/1Frgi76kXVheMC1WnLWd1q
     m = u.match(/drive\.google\.com\/uc\?.*id=([^&]+)/i); if (m) return `https://drive.google.com/uc?export=view&id=${m[1]}`;
     return u;
   }
-  const resolveThumbUrl = (raw) => { const e = extractFirstUrl(raw); return e ? resolveDriveUrl(e).replace(/\)$/, '') : ''; };
+  // 폐쇄된 예전 호스팅(dothome)의 썸네일 주소는 이 사이트의 /qahub/thumbs/*.webp 로 바꿔 읽습니다.
+  function fromLegacyHost(u) {
+    const m = String(u).match(/^https?:\/\/snupe96\.dothome\.co\.kr\/qahub\/(?:assets\/)?thumbs?\/([^/?#]+?)\.(?:png|jpe?g|webp)$/i);
+    return m ? `/qahub/thumbs/${m[1]}.webp` : u;
+  }
+  const resolveThumbUrl = (raw) => { const e = extractFirstUrl(raw); return e ? fromLegacyHost(resolveDriveUrl(e).replace(/\)$/, '')) : ''; };
   function statusClass(status) {
     const v = String(status || '').toUpperCase();
     if (v === 'LIVE' || v === 'PUBLIC' || v === 'PUBLISHED') return 'live';

@@ -1,9 +1,9 @@
-# 예전 주소 → Teaching (Cloudflare Pages)
-/qahub                    /teaching/  301
-/qahub/*                  /teaching/  301
-/pte101                   /teaching/  301
-/pte101/*                 /teaching/  301
-/teaching/qahub           /teaching/  301
-/teaching/qahub/*         /teaching/  301
-/teaching/pte101          /teaching/  301
-/teaching/pte101/*        /teaching/  301
+# 예전 하위 페이지 → 홈의 강의 섹션 (Cloudflare Pages)
+/teaching                 /#teaching  301
+/teaching/*               /#teaching  301
+/experimental             /#teaching  301
+/experimental/*           /#teaching  301
+/qahub                    /#teaching  301
+/qahub/*                  /#teaching  301
+/pte101                   /#teaching  301
+/pte101/*                 /#teaching  301

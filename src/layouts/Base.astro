@@ -1,18 +1,16 @@
 ---
 import '../styles/global.css';
 import { links, meta, nav } from '../data/site';
+import T from '../components/T.astro';
 
 interface Props {
   title?: string;
   description?: string;
-  /** 현재 메뉴 (nav의 label) */
+  /** 현재 메뉴 (nav label의 영문) */
   current?: string;
-  /** 현재 하위 메뉴 (nav children의 label) — 예: Teaching 아래 'QA Hub' */
-  sub?: string;
 }
 
-const { title, description, current = 'Home', sub } = Astro.props;
-const subnav = nav.find((n) => n.label === current)?.children;
+const { title, description, current = 'Home' } = Astro.props;
 const pageTitle = title ?? meta.title;
 const pageDesc = description ?? meta.description;
 const site = Astro.site?.origin ?? 'https://hyungseokseo.com';
@@ -32,7 +30,7 @@ const person = {
 };
 ---
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ko" data-lang="ko">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -47,42 +45,33 @@ const person = {
     <meta property="og:image" content={new URL('/hero.webp', site).href} />
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
     <script type="application/ld+json" set:html={JSON.stringify(person)} />
+    <script is:inline>
+      // 언어: 저장된 선택 → 브라우저 언어(한국어면 KO, 아니면 EN). 화면 그리기 전에 정해 깜빡임을 막습니다.
+      (function () {
+        var l;
+        try { l = localStorage.getItem('lang'); } catch (e) {}
+        if (l !== 'ko' && l !== 'en') l = /^ko\b/i.test(navigator.language || '') ? 'ko' : 'en';
+        document.documentElement.dataset.lang = l;
+        document.documentElement.lang = l;
+      })();
+    </script>
   </head>
   <body>
     <header class="bar" data-bar>
       <div class="wrap bar-in">
         <a href="/" class="brand">aficionado</a>
         <nav aria-label="Main">
-          {nav.map((n) =>
-            n.children ? (
-              <div class="dd">
-                <a href={n.href} class={n.label === current ? 'on' : undefined} aria-haspopup="true">
-                  {n.label}<svg class="caret" viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4" /></svg>
-                </a>
-                <div class="menu">
-                  {n.children.map((c) => (
-                    <a href={c.href} class={n.label === current && c.label === sub ? 'on' : undefined}>{c.label}</a>
-                  ))}
-                </div>
-              </div>
-            ) : (
-              <a href={n.href} data-sec={n.href.startsWith('/#') ? n.href.slice(2) : undefined} class={n.label === current ? 'on' : undefined}>{n.label}</a>
-            )
-          )}
+          {nav.map((n) => (
+            <a href={n.href} data-sec={n.href.startsWith('/#') ? n.href.slice(2) : undefined} class={n.label.en === current ? 'on' : undefined}><T t={n.label} /></a>
+          ))}
         </nav>
+        <button class="lang" type="button" data-lang-toggle aria-label="Language / 언어">
+          <span data-for="ko">KO</span><span class="sep">/</span><span data-for="en">EN</span>
+        </button>
       </div>
     </header>
     <main>
       <slot name="hero" />
-      {subnav && (
-        <nav class="subnav" aria-label={`${current} pages`}>
-          <div class="wrap subnav-in">
-            {subnav.map((c) => (
-              <a href={c.href} class={c.label === sub ? 'on' : undefined} aria-current={c.label === sub ? 'page' : undefined}>{c.label}</a>
-            ))}
-          </div>
-        </nav>
-      )}
       <slot />
     </main>
     <footer class="foot">
@@ -92,6 +81,14 @@ const person = {
       </div>
     </footer>
     <script>
+      // KO/EN 전환
+      document.querySelector('[data-lang-toggle]')?.addEventListener('click', () => {
+        const root = document.documentElement;
+        const next = root.dataset.lang === 'ko' ? 'en' : 'ko';
+        root.dataset.lang = next;
+        root.lang = next;
+        try { localStorage.setItem('lang', next); } catch {}
+      });
       // 히어로 위에서는 투명, 스크롤하면 진한 바로 바뀝니다.
       const bar = document.querySelector<HTMLElement>('[data-bar]');
       const hero = document.querySelector<HTMLElement>('[data-hero]');
@@ -104,7 +101,7 @@ const person = {
         onScroll();
       }
       // 홈에서는 보고 있는 섹션의 메뉴를 강조합니다.
-      const links = [...document.querySelectorAll<HTMLAnchorElement>('nav a[data-sec]')];
+      const links = [...document.querySelectorAll<HTMLAnchorElement>('.bar nav a[data-sec]')];
       const secs = links.map((a) => document.getElementById(a.dataset.sec!)).filter(Boolean) as HTMLElement[];
       if (location.pathname === '/' && secs.length && 'IntersectionObserver' in window) {
         const io = new IntersectionObserver(
@@ -166,8 +163,8 @@ const person = {
     white-space: nowrap;
     transition: color 0.15s ease;
   }
-  .bar nav > a, .dd > a { height: 100%; }
-  .bar nav > a::after, .dd > a::after {
+  .bar nav > a { height: 100%; }
+  .bar nav > a::after {
     content: '';
     position: absolute;
     left: 0;
@@ -180,49 +177,30 @@ const person = {
   }
   .bar nav a:hover, .bar nav a.on { color: #fff; }
   .bar nav a.on { font-weight: 700; }
-  .bar nav > a.on::after, .dd > a.on::after { transform: scaleX(1); }
-  .caret { width: 9px; height: 6px; fill: none; stroke: currentColor; stroke-width: 1.6; transition: transform 0.2s ease; }
+  .bar nav > a.on::after { transform: scaleX(1); }
+  .bar nav { margin-left: auto; }
 
-  .dd { position: relative; height: 100%; display: flex; align-items: center; }
-  .menu {
-    position: absolute;
-    top: 100%;
-    left: 50%;
-    min-width: 11rem;
-    padding: 0.4rem 0;
-    background: rgba(13, 22, 33, 0.97);
-    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.28);
-    opacity: 0;
-    visibility: hidden;
-    transform: translate(-50%, -4px);
-    transition: opacity 0.15s ease, transform 0.15s ease, visibility 0.15s;
+  /* KO / EN 버튼 */
+  .lang {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    padding: 0.3rem 0.65rem;
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.04);
+    color: rgba(255, 255, 255, 0.55);
+    font: inherit;
+    font-size: 0.78rem;
+    letter-spacing: 0.06em;
+    cursor: pointer;
+    transition: border-color 0.15s ease, background-color 0.15s ease;
   }
-  .dd:hover .menu, .dd:focus-within .menu { opacity: 1; visibility: visible; transform: translate(-50%, 0); }
-  .dd:hover .caret, .dd:focus-within .caret { transform: rotate(180deg); }
-  .bar .menu a { display: block; padding: 0.55rem 1.1rem; font-size: 0.88rem; }
-  .bar .menu a:hover { background: rgba(255, 255, 255, 0.06); }
-  .bar .menu a.on { font-weight: 700; box-shadow: inset 2px 0 0 #fff; }
-
-  /* Teaching 등 하위 메뉴 */
-  .subnav {
-    position: sticky;
-    top: var(--bar-h);
-    z-index: 15;
-    background: #fff;
-    border-bottom: 1px solid var(--line);
-  }
-  .subnav-in { display: flex; justify-content: center; gap: 2rem; overflow-x: auto; scrollbar-width: none; }
-  .subnav a {
-    padding: 0.85rem 0 0.75rem;
-    border-bottom: 2px solid transparent;
-    color: var(--muted);
-    font-size: 0.92rem;
-    font-weight: 500;
-    text-decoration: none;
-    white-space: nowrap;
-  }
-  .subnav a:hover { color: var(--fg); }
-  .subnav a.on { color: var(--navy); font-weight: 700; border-bottom-color: var(--navy); }
+  .lang:hover { border-color: rgba(255, 255, 255, 0.6); background: rgba(255, 255, 255, 0.1); }
+  .lang .sep { opacity: 0.5; }
+  :global(html[data-lang='ko']) .lang [data-for='ko'],
+  :global(html[data-lang='en']) .lang [data-for='en'] { color: #fff; font-weight: 700; }
 
   .foot {
     margin-top: var(--space-5);
@@ -247,7 +225,6 @@ const person = {
       padding: 0 0.75rem;
     }
     .bar nav a { font-size: 0.88rem; }
-    .caret, .menu { display: none; }
-    .subnav-in { justify-content: flex-start; gap: 1.5rem; }
+    .lang { padding: 0.25rem 0.5rem; }
   }
 </style>

@@ -1,10 +1,12 @@
 ---
-// IMS 스타일 섹션: 회색 띠에 가운데 제목, 아래에 본문. 새 섹션도 이 컴포넌트로 만듭니다.
-interface Props { title: string; id?: string }
+// IMS 스타일 섹션: 회색 띠에 가운데 제목, 아래에 본문(1단). title은 { ko, en } 또는 문자열.
+import T from './T.astro';
+import type { Text } from '../i18n';
+interface Props { title: Text; id?: string }
 const { title, id } = Astro.props;
 ---
 <section id={id}>
-  <div class="band"><h2>{title}</h2></div>
+  <div class="band"><h2><T t={title} /></h2></div>
   <div class="wrap body"><slot /></div>
 </section>
 

@@ -16,7 +16,7 @@
   --space-4: 3.5rem;
   --space-5: 5rem;
 
-  --max: 1040px;
+  --max: 860px;
 }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -41,21 +41,9 @@ a { color: inherit; }
   padding: 0 var(--space-3);
 }
 
-/* 2단 (영문 | 국문) */
-.cols-2 {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: var(--space-4);
-}
-/* 3단 (포커스) */
-.cols-3 {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: var(--space-3);
-}
-@media (max-width: 760px) {
-  .cols-2, .cols-3 { grid-template-columns: 1fr; gap: var(--space-3); }
-}
+/* 언어 전환: 현재 언어가 아닌 쪽을 숨깁니다 (html[data-lang]) */
+html[data-lang='ko'] [data-l='en'],
+html[data-lang='en'] [data-l='ko'] { display: none !important; }
 
 /* 네모 불릿 목록 */
 .sq { margin: 0; padding: 0 0 0 1.2rem; list-style: square; }

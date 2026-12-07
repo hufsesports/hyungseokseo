@@ -1,7 +1,9 @@
 ---
 // depth: 메인 히어로용 3D(마우스 시차·원근·광택 + 돌출 글자가 마우스 방향으로 기움). 움직임 줄이기 설정이면 자동으로 꺼짐.
 // 상단 메뉴(투명)가 히어로 위에 겹쳐지도록 히어로를 메뉴 높이만큼 끌어올립니다.
-interface Props { title: string; title2?: string; sub?: string; tagline?: string; image?: string; compact?: boolean; depth?: boolean }
+import T from './T.astro';
+import type { Text } from '../i18n';
+interface Props { title: Text; title2?: string; sub?: Text; tagline?: string; image?: string; compact?: boolean; depth?: boolean }
 const { title, title2, sub, tagline, image = '/hero.webp', compact = false, depth = false } = Astro.props;
 // 두 줄로 쌓을 때는 둘째 줄 앞의 ':'를 뺍니다.
 const line2 = title2?.replace(/^\s*:\s*/, '');
@@ -12,11 +14,11 @@ const line2 = title2?.replace(/^\s*:\s*/, '');
   {depth && <div class="glare" aria-hidden="true"></div>}
   <div class="box">
     <h1>
-      <span class="l1">{title}</span>
+      <T class="l1" t={title} />
       {line2 && <span class="sr">: </span>}
       {line2 && <span class="l2">{line2}</span>}
     </h1>
-    {sub && <p class="sub">{sub}</p>}
+    {sub && <T as="p" class="sub" t={sub} />}
     {tagline && <p class="tagline">{tagline}</p>}
   </div>
 </section>
@@ -92,7 +94,7 @@ const line2 = title2?.replace(/^\s*:\s*/, '');
   .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
   /* ── 3D 돌출 글자 ─────────────────── */
-  .l1 {
+  h1 :global(.l1) {
     font-size: clamp(1.6rem, 5vw, 2.6rem);
     font-weight: 800;
     letter-spacing: -0.02em;
@@ -132,8 +134,8 @@ const line2 = title2?.replace(/^\s*:\s*/, '');
   .l2::after { background: linear-gradient(to left, transparent, rgba(255, 255, 255, 0.6)); }
 
   /* 하위 페이지(compact): 한 줄 제목은 조금 작게 */
-  .compact .l1 { font-size: clamp(1.4rem, 4.2vw, 2.2rem); }
-  .sub { margin: 0.9rem 0 0; font-size: 1rem; color: #d8dde3; }
+  .compact :global(.l1) { font-size: clamp(1.4rem, 4.2vw, 2.2rem); }
+  .box :global(.sub) { margin: 0.9rem 0 0; font-size: 1rem; color: #d8dde3; }
   .tagline { margin: 0.75rem 0 0; font-size: 1.05rem; font-style: italic; color: #e9edf1; }
 
   /* ── 메인 히어로: 원근·시차 ─────────── */
@@ -171,7 +173,7 @@ const line2 = title2?.replace(/^\s*:\s*/, '');
     will-change: transform;
   }
   .depth h1 { transform-style: preserve-3d; }
-  .depth .l1 { font-size: clamp(2.1rem, 6.4vw, 3.6rem); transform: translateZ(30px); }
+  .depth :global(.l1) { font-size: clamp(2.1rem, 6.4vw, 3.6rem); transform: translateZ(30px); }
   .depth .l2 { transform: translateZ(12px); }
   @keyframes drift {
     from { translate: -1.5% -1%; }

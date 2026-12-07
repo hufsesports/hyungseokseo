@@ -1,0 +1,23 @@
+---
+// 언어 전환 텍스트. <T t={{ ko: '...', en: '...' }} /> — 현재 언어만 보입니다(상단 KO/EN 버튼).
+// html: <b> 같은 태그를 그대로 씁니다. as: 감쌀 태그(기본 span).
+import { both, type Text } from '../i18n';
+interface Props { t: Text; html?: boolean; as?: string; class?: string }
+const { t, html = false, as = 'span', class: cls } = Astro.props;
+const v = both(t);
+const Tag = as as any;
+const same = v.ko === v.en;
+---
+{same ? (
+  html ? <Tag class={cls} set:html={v.ko} /> : <Tag class={cls}>{v.ko}</Tag>
+) : html ? (
+  <Fragment>
+    <Tag class={cls} lang="ko" data-l="ko" set:html={v.ko} />
+    <Tag class={cls} lang="en" data-l="en" set:html={v.en} />
+  </Fragment>
+) : (
+  <Fragment>
+    <Tag class={cls} lang="ko" data-l="ko">{v.ko}</Tag>
+    <Tag class={cls} lang="en" data-l="en">{v.en}</Tag>
+  </Fragment>
+)}

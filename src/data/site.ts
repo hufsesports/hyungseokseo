@@ -1,4 +1,5 @@
-// 사이트 문구는 이 파일에서 고칩니다. 영문(en)·국문(ko)을 나란히 보여주는 구조입니다.
+// 사이트 문구는 이 파일에서 고칩니다. 국문(ko)·영문(en)을 함께 적고, 화면에는 상단 KO/EN 버튼으로 고른 언어만 보입니다.
+import type { L } from '../i18n';
 
 export const links = {
   scholar: 'https://scholar.google.com/citations?user=pczk6zgAAAAJ&hl=en',
@@ -8,22 +9,33 @@ export const links = {
   emailPersonal: 'snupe96@gmail.com',
 };
 
-// 상단 메뉴. children이 있으면 드롭다운(모바일에서는 해당 페이지 상단의 하위 메뉴)으로 보입니다.
-export const nav: { label: string; href: string; children?: { label: string; href: string }[] }[] = [
-  { label: 'About', href: '/#about' },
-  { label: 'Journey', href: '/#journey' },
-  { label: 'Research & Publication', href: '/#research' },
-  {
-    label: 'Teaching',
-    href: '/teaching/',
-    children: [
-      { label: 'Courses', href: '/teaching/' },
-      { label: 'QA Hub', href: '/teaching/qahub/' },
-      { label: 'T1A PTE 101', href: '/teaching/pte101/' },
-    ],
-  },
-  { label: 'Contact', href: '/#contact' },
+// 상단 메뉴
+export const nav: { label: L; href: string }[] = [
+  { label: { ko: '소개', en: 'About' }, href: '/#about' },
+  { label: { ko: '발자취', en: 'Journey' }, href: '/#journey' },
+  { label: { ko: '연구·실적', en: 'Research & Publication' }, href: '/#research' },
+  { label: { ko: '강의', en: 'Teaching' }, href: '/teaching/' },
+  { label: { ko: '연락처', en: 'Contact' }, href: '/#contact' },
 ];
+
+// 홈 섹션 제목·짧은 문구
+export const ui = {
+  about: { ko: '소개', en: 'About' },
+  career: { ko: '경력', en: 'Career' },
+  education: { ko: '학력·자격', en: 'Education & Credentials' },
+  journey: { ko: '발자취', en: 'Journey' },
+  journeyIntro: {
+    ko: '코칭, 리그 운영, 협회 전략, 교육, 국제 표준화에 이르는 주요 순간들.',
+    en: 'Selected moments across coaching, league operations, strategy, education, and international standardization.',
+  },
+  research: { ko: '연구·실적', en: 'Research & Publication' },
+  publications: { ko: '연구 실적', en: 'Publications' },
+  learnMore: { ko: '자세히 보기 →', en: 'Learn more →' },
+  contact: { ko: '연락처', en: 'Contact' },
+  email: { ko: '이메일', en: 'Email' },
+  linksTitle: { ko: '링크', en: 'Links' },
+  hufsProfile: { ko: '한국외대 교수 프로필', en: 'HUFS Faculty Profile' },
+} satisfies Record<string, L>;
 
 export const meta = {
   title: 'Seo Hyung Seok (Henry Seo) 서형석 — From E to F: Esports to Future Sport',
@@ -87,12 +99,12 @@ export const education: { en: string; ko: string }[] = [
   },
 ];
 
-// 연구 실적. 최신순. year가 없으면 비워 둡니다(화면에 표시 안 됨).
-type Pub = { year?: string; title: string; en?: string; by?: string; venue?: string };
-export const publications: { label: string; ko: string; items: Pub[] }[] = [
+// 연구 실적. 최신순. 제목·저자는 발표된 원문 표기 그대로(두 언어 공통).
+// en: 영문 화면에서만 보이는 영문 제목. year가 없으면 비워 둡니다.
+type Pub = { year?: string; title: string; en?: string; by?: string; venue?: string | L };
+export const publications: { label: L; items: Pub[] }[] = [
   {
-    label: 'Journal Articles',
-    ko: '논문',
+    label: { ko: '논문', en: 'Journal Articles' },
     items: [
       { year: '2024', title: 'Stacey의 의사결정 이론에 근거한 e스포츠 교육커리큘럼 발전 방안', by: '박성희, 서형석, 박세진' },
       { year: '2023', title: 'e스포츠의 지속발전을 위한 교육 커리큘럼 제안: 한국과 미국의 비교를 중심으로', by: '박성희, 서형석, 황주희' },
@@ -104,16 +116,14 @@ export const publications: { label: string; ko: string; items: Pub[] }[] = [
     ],
   },
   {
-    label: 'Research Projects',
-    ko: '연구 용역',
+    label: { ko: '연구 용역', en: 'Research Projects' },
     items: [
       { year: '2025', title: '국제 e스포츠 대회 개최·운영 지침 연구 및 ISO 표준 개발', venue: '(사)한국e스포츠협회' },
       { year: '2024', title: '디지털 세대 도래에 따른 중고교 내 이스포츠 활동 도입 타당성 조사 및 전략 수립 연구', venue: '(사)한국e스포츠협회' },
     ],
   },
   {
-    label: 'Presentations',
-    ko: '학회 발표',
+    label: { ko: '학회 발표', en: 'Presentations' },
     items: [
       {
         year: '2025',
@@ -125,46 +135,42 @@ export const publications: { label: string; ko: string; items: Pub[] }[] = [
     ],
   },
   {
-    label: 'Translated Book',
-    ko: '역서',
-    items: [{ title: 'Esports Business Management', by: 'Rick Smith; Eds. David P. Hedlund, Gil Fried', venue: '번역 박성희, 서형석' }],
+    label: { ko: '역서', en: 'Translated Book' },
+    items: [{ title: 'Esports Business Management', by: 'Rick Smith; Eds. David P. Hedlund, Gil Fried', venue: { ko: '번역 박성희, 서형석', en: 'Korean translation by Park Seong-Hee & Seo Hyung Seok' } }],
   },
 ];
 
 export const focus = {
-  headline: 'Experiment. Production. Education.',
-  sub: 'Three applied strands guide my research and collaboration.',
+  headline: { ko: '실험. 제작. 교육.', en: 'Experiment. Production. Education.' },
+  sub: { ko: '세 갈래의 응용 연구가 연구와 협업의 중심입니다.', en: 'Three applied strands guide my research and collaboration.' },
   items: [
     {
-      title: 'Experimental Research',
-      ko: 'e스포츠 실험 연구',
+      title: { ko: 'e스포츠 실험 연구', en: 'Experimental Research' },
       bullets: [
-        'Performance & decision-making metrics',
-        'Experimental & quasi-experimental design',
-        'Behavioral logs + brief surveys',
-        'Ethics & reproducibility',
+        { ko: '경기력·의사결정 지표', en: 'Performance & decision-making metrics' },
+        { ko: '실험·준실험 설계', en: 'Experimental & quasi-experimental design' },
+        { ko: '행동 로그와 간단한 설문', en: 'Behavioral logs + brief surveys' },
+        { ko: '연구 윤리와 재현성', en: 'Ethics & reproducibility' },
       ],
       href: '/experimental/',
     },
     {
-      title: 'Game Design & Production',
-      ko: 'e스포츠 게임 디자인·제작',
+      title: { ko: 'e스포츠 게임 디자인·제작', en: 'Game Design & Production' },
       bullets: [
-        'Student-built esports/game prototypes',
-        'QA hub & playtesting',
-        'Iteration and deployment workflows',
-        'AI-assisted production',
+        { ko: '학생 제작 e스포츠·게임 프로토타입', en: 'Student-built esports/game prototypes' },
+        { ko: 'QA 허브와 플레이테스트', en: 'QA hub & playtesting' },
+        { ko: '반복 개선과 배포 워크플로', en: 'Iteration and deployment workflows' },
+        { ko: 'AI 활용 제작', en: 'AI-assisted production' },
       ],
-      href: '/teaching/qahub/',
+      href: '/teaching/',
     },
     {
-      title: 'Education & Curriculum',
-      ko: 'e스포츠 교육·커리큘럼 개발',
+      title: { ko: 'e스포츠 교육·커리큘럼 개발', en: 'Education & Curriculum' },
       bullets: [
-        'Undergraduate curriculum design',
-        'Practicum & studio courses',
-        'Talent development',
-        'Industry-aligned learning outcomes',
+        { ko: '학부 커리큘럼 설계', en: 'Undergraduate curriculum design' },
+        { ko: '실습·스튜디오 수업', en: 'Practicum & studio courses' },
+        { ko: '인재 육성', en: 'Talent development' },
+        { ko: '산업 연계 학습 성과', en: 'Industry-aligned learning outcomes' },
       ],
       href: '/teaching/',
     },

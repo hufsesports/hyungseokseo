@@ -2,35 +2,41 @@
 import Base from '../../layouts/Base.astro';
 import Band from '../../components/Band.astro';
 import Hero from '../../components/Hero.astro';
+import T from '../../components/T.astro';
 import { teaching as t } from '../../data/teaching';
 ---
-<Base current="Teaching" sub="Courses" title="Teaching — Seo Hyung Seok (Henry Seo)" description={t.intro}>
+<Base current="Teaching" title="Teaching — Seo Hyung Seok (Henry Seo)" description={t.intro.en}>
   <Hero slot="hero" title={t.title} sub={t.tagline} compact />
 
-  <Band title="Course Map">
-    <p class="center">{t.intro}</p>
-    <p class="center muted">{t.approach}</p>
-    <div class="cols-3 stages">
+  <Band title={t.courseMap}>
+    <p><T t={t.intro} /></p>
+    <p class="muted"><T t={t.approach} /></p>
+    <ol class="stages">
       {t.stages.map((s) => (
-        <div>
-          <p class="no">{s.no}</p>
-          <h3>{s.title}</h3>
-          <p>{s.body}</p>
-        </div>
+        <li>
+          <span class="no">{s.no}</span>
+          <div>
+            <h3><T t={s.title} /></h3>
+            <p><T t={s.body} /></p>
+          </div>
+        </li>
       ))}
-    </div>
+    </ol>
   </Band>
 
   {t.groups.map((g) => (
     <Band title={g.title}>
-      <div class="cols-2 courses">
+      <div class="courses">
         {g.courses.map((c) => (
           <article>
-            <h3>{c.name}</h3>
-            <p class="tags">{c.tags.join(' · ')}</p>
-            <p>{c.body}</p>
-            <ul class="sq">{c.outcomes.map((o) => <li>{o}</li>)}</ul>
-            {c.link && <a class="more" href={c.link.href}>{c.link.label} →</a>}
+            <h3><T t={c.name} /></h3>
+            <p class="tags">{c.tags.map((x, i) => <Fragment>{i > 0 && ' · '}<T t={x} /></Fragment>)}</p>
+            <p><T t={c.body} /></p>
+            <ul class="sq">{c.outcomes.map((o) => <li><T t={o} /></li>)}</ul>
+            {c.note && (
+              <p class="note"><b><T t={c.note.label} /></b> <T t={c.note.value} /></p>
+            )}
+            {c.link && <a class="more" href={c.link.href}><T t={c.link.label} /> →</a>}
           </article>
         ))}
       </div>
@@ -39,17 +45,35 @@ import { teaching as t } from '../../data/teaching';
 </Base>
 
 <style>
-  .center { text-align: center; max-width: 760px; margin: 0 auto 1rem; }
+  p { margin: 0 0 1rem; }
   .muted { color: var(--muted); }
-  .stages { margin-top: var(--space-4); text-align: center; }
-  .stages .no { margin: 0; color: var(--navy); font-weight: 700; }
-  .stages h3 { margin: 0.25rem 0 0.5rem; font-size: 1.1rem; }
+  .stages { margin: var(--space-3) 0 0; padding: 0; list-style: none; }
+  .stages li {
+    display: grid;
+    grid-template-columns: 3rem 1fr;
+    gap: 1rem;
+    padding: 1.1rem 0;
+    border-top: 1px solid var(--line);
+  }
+  .stages li:last-child { border-bottom: 1px solid var(--line); }
+  .stages .no { color: var(--navy); font-size: 1.2rem; font-weight: 800; line-height: 1.4; }
+  .stages h3 { margin: 0 0 0.25rem; font-size: 1.05rem; }
   .stages p { margin: 0; color: var(--muted); font-size: 0.95rem; }
-  .courses { row-gap: var(--space-4); }
+
+  .courses article { padding: var(--space-3) 0; border-bottom: 1px solid var(--line); }
+  .courses article:first-child { padding-top: 0; }
+  .courses article:last-child { border-bottom: 0; padding-bottom: 0; }
   article h3 { margin: 0; font-size: 1.15rem; font-weight: 700; }
-  article p { margin: 0 0 1rem; }
-  .tags { margin: 0.15rem 0 0.9rem !important; color: var(--navy); font-size: 0.85rem; font-weight: 500; }
+  .tags { margin: 0.15rem 0 0.9rem; color: var(--navy); font-size: 0.85rem; font-weight: 500; }
   .sq { color: var(--muted); font-size: 0.93rem; }
+  .note {
+    margin: 1rem 0 0;
+    padding: 0.6rem 0.9rem;
+    border-left: 3px solid var(--navy);
+    background: #f4f6f8;
+    font-size: 0.92rem;
+  }
+  .note b { color: var(--navy); margin-right: 0.35rem; }
   .more {
     display: inline-block;
     margin-top: 1rem;

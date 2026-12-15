@@ -2640,41 +2640,45 @@ function show(i,first){
   history.replaceState(null,'','#'+(i+1));
 }
 
-// ---- transition sound (Web Audio, synthesized: soft air whoosh + warm bell) ----
+// ---- transition sound (Web Audio, synthesized: paper page turn) ----
 let AC=null, muted=localStorage.getItem('gslMute')==='1';
 function ac(){ if(!AC){ try{AC=new (window.AudioContext||window.webkitAudioContext)();}catch(e){} } if(AC&&AC.state==='suspended')AC.resume(); return AC; }
-function whoosh(t,dir){
-  const c=AC, len=0.9, buf=c.createBuffer(1,c.sampleRate*len,c.sampleRate), d=buf.getChannelData(0);
-  for(let i=0;i<d.length;i++) d[i]=(Math.random()*2-1);
+function paper(t,dir,heavy,vol){
+  // page turn: textured paper swish (grainy band-passed noise, rising then falling) + soft flap as the page lands
+  const c=AC, sr=c.sampleRate, len=heavy?0.62:0.46, n=Math.floor(sr*len);
+  const buf=c.createBuffer(1,n,sr), d=buf.getChannelData(0);
+  let seg=0, a=0.7, b=0.7;
+  for(let i=0;i<n;i++){
+    if(--seg<=0){ seg=Math.floor(sr*(0.004+Math.random()*0.012)); a=b; b=0.35+Math.random()*0.65; }
+    const x=i/n, env=x<0.55?Math.pow(x/0.55,1.6):Math.pow((1-x)/0.45,2.2);
+    const tex=a+(b-a)*(1-seg/(sr*0.01));
+    const crk=Math.random()<0.0025?(Math.random()*2-1)*2.5:0;
+    d[i]=((Math.random()*2-1)*tex+crk)*env;
+  }
   const src=c.createBufferSource(); src.buffer=buf;
-  const bp=c.createBiquadFilter(); bp.type='bandpass'; bp.Q.value=0.9;
-  bp.frequency.setValueAtTime(dir>0?300:900,t); bp.frequency.exponentialRampToValueAtTime(dir>0?900:300,t+0.6); bp.Q.value=0.6;
-  const g=c.createGain(); g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(0.14,t+0.22); g.gain.exponentialRampToValueAtTime(0.0001,t+0.7);
+  const hp=c.createBiquadFilter(); hp.type='highpass'; hp.frequency.value=700;
+  const bp=c.createBiquadFilter(); bp.type='bandpass'; bp.Q.value=0.8;
+  bp.frequency.setValueAtTime(heavy?1800:2400,t); bp.frequency.exponentialRampToValueAtTime(heavy?3800:5200,t+len*0.55); bp.frequency.exponentialRampToValueAtTime(heavy?1600:2200,t+len);
+  const lp=c.createBiquadFilter(); lp.type='lowpass'; lp.frequency.value=7000;
+  const g=c.createGain(); g.gain.value=vol;
   const pan=c.createStereoPanner?c.createStereoPanner():null;
-  src.connect(bp); bp.connect(g);
-  if(pan){pan.pan.setValueAtTime(-0.35*dir,t);pan.pan.linearRampToValueAtTime(0.35*dir,t+0.6);g.connect(pan);pan.connect(c.destination);} else g.connect(c.destination);
+  src.connect(hp); hp.connect(bp); bp.connect(lp); lp.connect(g);
+  if(pan){pan.pan.setValueAtTime(0.4*dir,t);pan.pan.linearRampToValueAtTime(-0.4*dir,t+len);g.connect(pan);pan.connect(c.destination);} else g.connect(c.destination);
   src.start(t); src.stop(t+len);
-}
-function bell(t,base,vol){
-  // soft felt-piano / pad tone: two slightly detuned sines, slow attack, low-passed, gentle room
-  const c=AC; const out=c.createGain(); out.gain.value=vol;
-  const lp=c.createBiquadFilter(); lp.type='lowpass'; lp.frequency.value=900; lp.Q.value=0.3;
-  const rv=c.createConvolver(); const L=c.sampleRate*2.2, ir=c.createBuffer(2,L,c.sampleRate);
-  for(let ch=0;ch<2;ch++){const a=ir.getChannelData(ch);for(let i=0;i<L;i++)a[i]=(Math.random()*2-1)*Math.pow(1-i/L,4);}
-  rv.buffer=ir; const wet=c.createGain(); wet.gain.value=0.5;
-  lp.connect(out); out.connect(c.destination); out.connect(rv); rv.connect(wet); wet.connect(c.destination);
-  [[1,0,1],[1,6,0.6],[2,0,0.12]].forEach(([m,det,a])=>{
-    const o=c.createOscillator(); o.type='sine'; o.frequency.value=base*m; o.detune.value=det;
-    const g=c.createGain(); g.gain.setValueAtTime(0.0001,t); g.gain.linearRampToValueAtTime(a,t+0.09); g.gain.exponentialRampToValueAtTime(0.0001,t+1.5);
-    o.connect(g); g.connect(lp); o.start(t); o.stop(t+1.7);
-  });
+  // flap: short low thud of the page settling
+  const fl=Math.floor(sr*0.14), fb=c.createBuffer(1,fl,sr), fd=fb.getChannelData(0);
+  for(let i=0;i<fl;i++) fd[i]=(Math.random()*2-1)*Math.min(1,i/(sr*0.004))*Math.exp(-i/(sr*0.03));
+  const fs=c.createBufferSource(); fs.buffer=fb;
+  const flp=c.createBiquadFilter(); flp.type='lowpass'; flp.frequency.value=heavy?420:600;
+  const fg=c.createGain(); fg.gain.value=vol*(heavy?1.6:1.0);
+  fs.connect(flp); flp.connect(fg); fg.connect(c.destination);
+  const tf=t+len*0.8; fs.start(tf); fs.stop(tf+0.15);
 }
 function sfx(kind,dir){
   if(muted||!ac())return; const t=AC.currentTime+0.01;
-  if(kind==='intro'){ bell(t,523.25,0.06); bell(t+0.12,783.99,0.045); bell(t+0.24,1046.5,0.03); return; }
-  whoosh(t,dir||1);
-  if(kind==='section') { bell(t+0.16,261.63,0.045); bell(t+0.16,392.00,0.03); }
-  else bell(t+0.18,dir>0?329.63:293.66,0.03);
+  if(kind==='intro'){ paper(t,1,true,0.25); return; }
+  if(kind==='section'){ paper(t,dir||1,true,0.3); paper(t+0.09,dir||1,false,0.11); return; }
+  paper(t,dir||1,false,0.26);
 }
 
 const next=()=>show(cur+1), prev=()=>show(cur-1);

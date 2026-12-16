@@ -6894,7 +6894,7 @@ body.ui #ui,#ui:focus-within{opacity:1}
  </svg></div></div>
 <div id="bar"></div>
 <div id="ui"><button id="bp" aria-label="이전">&#8592;</button><span id="count"></span><button id="bn" aria-label="다음">&#8594;</button><button id="bm" aria-label="소리">&#128266;</button><button id="bf" aria-label="전체 화면">&#x26F6;</button></div>
-<script>
+<script id="chain">window.DECK_PREV='ai-platform.html';window.DECK_NEXT=null;</script><script>
 (()=>{
 const slides=[...document.querySelectorAll('.slide')];
 const N=slides.length; let cur=0, busy=false;
@@ -6940,7 +6940,7 @@ function sfx(kind,dir){
   glass(t,dir>0?1318.5:1174.7,0.05,0.12*(dir||1));
 }
 
-const next=()=>show(cur+1), prev=()=>show(cur-1);
+const next=()=>{ if(cur>=N-1&&window.DECK_NEXT){location.href=window.DECK_NEXT;return;} show(cur+1); }, prev=()=>{ if(cur<=0&&window.DECK_PREV){location.href=window.DECK_PREV+'#end';return;} show(cur-1); };
 document.addEventListener('keydown',e=>{
   if(['ArrowRight','PageDown',' ','Enter'].includes(e.key)){e.preventDefault();next();}
   else if(['ArrowLeft','PageUp','Backspace'].includes(e.key)){e.preventDefault();prev();}
@@ -6963,7 +6963,7 @@ function toggleMute(){muted=!muted;localStorage.setItem('gslMute',muted?'1':'0')
 bm.onclick=e=>{e.stopPropagation();toggleMute()}; paintMute();
 let primed=false; const prime=()=>{if(primed)return;primed=true;if(!muted)ac();}; ['pointerdown','keydown','touchstart'].forEach(ev=>document.addEventListener(ev,prime,{once:false,capture:true}));
 let ht; document.addEventListener('mousemove',()=>{document.body.classList.add('ui');clearTimeout(ht);ht=setTimeout(()=>document.body.classList.remove('ui'),1800);});
-const h=parseInt(location.hash.slice(1)); const start=isNaN(h)?0:h-1; cur=start; bar.style.width=((start+1)/N*100)+'%'; cnt.textContent=(start+1)+' / '+N;
+const h=location.hash==='#end'?N:parseInt(location.hash.slice(1)); const start=isNaN(h)?0:Math.min(N,h)-1; cur=start; bar.style.width=((start+1)/N*100)+'%'; cnt.textContent=(start+1)+' / '+N;
 setTimeout(()=>show(start,true),document.getElementById('intro').children.length?1250:0);
 })();
 </script>

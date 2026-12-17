@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PTE 101 · 5주차 미니 프로젝트 — 우리 구단의 EWC 포트폴리오</title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+:root{--red:#E0012C;--ink:#1d1d1f;--body:#4a4a4a;--mute:#8a8a8a;--line:#e4e4e4;--g1:#f4f4f4;--dark:#1f1f1f;--ease:cubic-bezier(.2,.8,.2,1)}
+*{box-sizing:border-box}
+html,body{margin:0;background:#fff;color:var(--ink);font-family:"Pretendard Variable",Pretendard,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit;color:inherit}
+header{background:var(--dark);color:#fff;padding:22px 20px 26px;position:relative;overflow:hidden}
+header::after{content:"";position:absolute;left:0;bottom:0;height:4px;width:100%;background:var(--red);transform-origin:left;animation:bar 1.2s var(--ease) both}
+@keyframes bar{from{transform:scaleX(0)}}
+.wrap{max-width:980px;margin:0 auto;padding:0 20px}
+.kicker{font-size:13px;letter-spacing:.12em;color:#ff4d6a;font-weight:700}
+h1{font-size:clamp(26px,5vw,40px);margin:6px 0 6px;letter-spacing:-.02em;line-height:1.2}
+.lead{color:#cfcfcf;font-size:15px;margin:0;line-height:1.55}
+.steps{display:flex;gap:6px;margin:22px 0 0;flex-wrap:wrap}
+.steps span{font-size:13px;padding:6px 12px;border-radius:20px;background:#333;color:#aaa;transition:.3s}
+.steps span.on{background:var(--red);color:#fff}
+.steps span.done{background:#555;color:#fff}
+main{padding:26px 0 120px}
+section.step{display:none;animation:in .5s var(--ease) both}
+section.step.on{display:block}
+@keyframes in{from{opacity:0;transform:translateY(16px)}}
+h2{font-size:24px;margin:8px 0 6px;letter-spacing:-.01em}
+h2 small{display:block;font-size:13px;color:var(--red);font-weight:700;letter-spacing:.08em;margin-bottom:4px}
+p.help{color:var(--body);margin:0 0 18px;line-height:1.6;font-size:15px}
+.card{background:var(--g1);border-left:5px solid var(--red);padding:16px 18px;margin:12px 0}
+.mission{background:var(--dark);color:#fff;padding:20px 22px;border-radius:4px;line-height:1.6;margin:14px 0}
+.mission b{color:#ff4d6a}
+.rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin:14px 0}
+.rules div{background:var(--g1);padding:14px 16px;border-left:4px solid var(--red);font-size:14px;line-height:1.5;color:var(--body)}
+.rules b{display:block;color:var(--ink);font-size:16px;margin-bottom:4px}
+label.f{display:block;font-weight:700;font-size:14px;margin:16px 0 6px}
+input[type=text],select,textarea{width:100%;border:1.5px solid var(--line);border-radius:6px;padding:12px 13px;background:#fff;font-size:15px;transition:border .2s}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--ink)}
+textarea{min-height:72px;resize:vertical;line-height:1.5}
+.teams{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+.team{border:1.5px solid var(--line);border-radius:8px;padding:14px;cursor:pointer;background:#fff;text-align:left;transition:.25s var(--ease)}
+.team b{display:block;font-size:18px}
+.team small{color:var(--mute);font-size:13px}
+.team:hover{border-color:var(--ink);transform:translateY(-2px)}
+.team.on{border-color:var(--red);background:#fff1f3;box-shadow:0 6px 18px rgba(224,1,44,.15)}
+.btns{display:flex;gap:10px;margin-top:26px;flex-wrap:wrap}
+.btn{border:0;border-radius:40px;padding:14px 26px;font-weight:700;font-size:16px;cursor:pointer;background:var(--ink);color:#fff;transition:.2s}
+.btn.red{background:var(--red)}
+.btn.ghost{background:#fff;color:var(--ink);border:1.5px solid var(--ink)}
+.btn:disabled{opacity:.35;cursor:not-allowed}
+.btn:not(:disabled):hover{transform:translateY(-1px)}
+.msg{margin-top:12px;font-size:14px;color:var(--red);min-height:20px}
+/* budget meter */
+.meter{position:sticky;top:0;z-index:5;background:rgba(255,255,255,.96);backdrop-filter:blur(6px);padding:12px 0 12px;border-bottom:1px solid var(--line);margin:0 0 16px}
+.mt{display:flex;justify-content:space-between;align-items:baseline;font-size:14px;color:var(--body)}
+.mt b{font-size:26px;color:var(--ink);font-variant-numeric:tabular-nums}
+.mt b.over{color:var(--red)}
+.track{height:12px;background:var(--g1);border-radius:10px;overflow:hidden;margin-top:6px}
+.fill{height:100%;width:0;background:var(--ink);border-radius:10px;transition:width .6s var(--ease),background .3s}
+.fill.full{background:var(--red)}
+.picked{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;min-height:28px}
+.chip{font-size:13px;padding:4px 10px;border-radius:14px;background:var(--ink);color:#fff;animation:pop .35s var(--ease) both}
+.chip.lol{background:var(--red)}
+@keyframes pop{from{transform:scale(.6);opacity:0}}
+.cat{margin:20px 0 6px;display:flex;justify-content:space-between;align-items:baseline}
+.cat b{font-size:17px}
+.cat span{font-size:13px;color:var(--mute)}
+.cost{display:inline-block;background:var(--red);color:#fff;border-radius:4px;padding:2px 8px;font-size:13px;font-weight:700;margin-left:6px}
+.games{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px}
+.game{position:relative;border:1.5px solid var(--line);background:#fff;border-radius:8px;padding:14px 14px 12px;text-align:left;cursor:pointer;transition:.25s var(--ease);min-height:74px}
+.game b{display:block;font-size:15px}
+.game small{color:var(--mute);font-size:12px}
+.game:hover{border-color:var(--ink)}
+.game.on{background:var(--ink);color:#fff;border-color:var(--ink);transform:translateY(-2px)}
+.game.on small{color:#bbb}
+.game.on::after{content:"✓";position:absolute;right:12px;top:10px;color:#ff4d6a;font-weight:900}
+.game.no{opacity:.35;cursor:not-allowed}
+.game.fixed{background:#fff1f3;border-color:var(--red);cursor:default}
+/* canvas */
+.gc{border:1.5px solid var(--line);border-radius:10px;padding:16px 18px;margin:14px 0;background:#fff;animation:in .5s var(--ease) both}
+.gc h3{margin:0 0 4px;font-size:18px;display:flex;justify-content:space-between;align-items:center}
+.gc h3 em{font-style:normal;font-size:13px;color:var(--mute);font-weight:600}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:600px){.row2{grid-template-columns:1fr}}
+.pts{font-variant-numeric:tabular-nums}
+.total{background:var(--dark);color:#fff;border-radius:10px;padding:18px 20px;margin:18px 0;display:grid;grid-template-columns:repeat(3,1fr);gap:10px;text-align:center}
+.total div small{display:block;color:#aaa;font-size:12px;margin-bottom:4px}
+.total div b{font-size:28px;font-variant-numeric:tabular-nums}
+.total div b.r{color:#ff4d6a}
+.cmp{margin:8px 0 0;font-size:13px;color:var(--body)}
+.cmpbar{height:10px;background:var(--g1);border-radius:6px;overflow:hidden;margin-top:6px;position:relative}
+.cmpbar i{position:absolute;inset:0 auto 0 0;background:var(--red);border-radius:6px;transition:width .8s var(--ease)}
+/* result */
+.result{background:var(--dark);color:#fff;border-radius:12px;padding:24px;margin-top:10px;overflow:hidden;position:relative}
+.result h3{margin:0;font-size:14px;color:#ff4d6a;letter-spacing:.1em}
+.result .t{font-size:30px;font-weight:800;margin:4px 0 12px}
+.result .c{font-size:18px;line-height:1.5;margin-bottom:16px}
+.rg{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+.rg div{background:#2c2c2c;border-radius:8px;padding:12px;animation:pop .45s var(--ease) both}
+.rg div b{display:block;font-size:15px}
+.rg div small{color:#aaa;font-size:12px}
+.ok{display:inline-flex;align-items:center;gap:8px;background:#e9f8ef;color:#137a3a;padding:10px 14px;border-radius:8px;font-weight:700;margin-top:14px}
+footer{color:var(--mute);font-size:12px;text-align:center;padding:30px 0}
+.hp{position:absolute;left:-9999px}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="kicker">T1 ACADEMY · PTE 101 · 5주차 미니 프로젝트</div>
+    <h1>우리 구단의 EWC 포트폴리오</h1>
+    <p class="lead">가상의 한국 구단 'PTE Esports'가 EWC 2027 클럽 챔피언십에 도전한다. 예산 100 안에서 종목 4개를 고르고, 이유를 설득하라.</p>
+    <div class="steps" id="steps"><span>① 조 선택</span><span>② 종목 고르기</span><span>③ 캔버스</span><span>④ 제출·발표</span></div>
+  </div>
+</header>
+<main class="wrap">
+
+<!-- STEP 1 -->
+<section class="step" data-s="0">
+  <h2><small>STEP 1</small>입장하기</h2>
+  <p class="help">수업 코드와 우리 조를 고르세요. 작성 내용은 이 브라우저에 자동 저장됩니다. <b>한 조에 한 사람(기록 담당)</b>이 대표로 작성하고, 나머지는 옆에서 함께 보면 됩니다.</p>
+  <label class="f" for="code">수업 코드</label>
+  <input type="text" id="code" placeholder="교수님이 알려준 코드" autocomplete="off">
+  <label class="f">우리 조</label>
+  <div class="teams" id="teams"></div>
+  <label class="f" for="members">조원 (바뀌었으면 고쳐 주세요)</label>
+  <input type="text" id="members">
+  <div class="mission"><b>MISSION</b> — 우승 포인트는 종목 규모와 상관없이 같은 구조다. 상금보다 <b>'몇 종목에서, 얼마나 자주 8강에 드는가'</b>가 클럽 순위를 정한다.</div>
+  <div class="rules">
+    <div><b>예산 100 · 종목 4개</b>LoL 팀은 이미 운영 중(비용 0). 나머지 3종목을 고른다.</div>
+    <div><b>포인트</b>1위 1,000 · 2위 750 · 3위 500 · 4위 300 · 5–8위 200</div>
+    <div><b>자격</b>서로 다른 종목에서 Top 8 두 번 이상, 타이틀은 우승 1회 이상</div>
+  </div>
+  <div class="btns"><button class="btn red" id="go1">종목 고르러 가기 →</button></div>
+  <div class="msg" id="m1"></div>
+</section>
+
+<!-- STEP 2 -->
+<section class="step" data-s="1">
+  <div class="meter">
+    <div class="mt"><span>사용한 예산</span><span><b id="bUsed">0</b> / 100</span></div>
+    <div class="track"><div class="fill" id="bFill"></div></div>
+    <div class="picked" id="picked"></div>
+  </div>
+  <h2><small>STEP 2</small>종목 3개 고르기</h2>
+  <p class="help">비용은 수업용 가상 값입니다. 비싼 종목은 상금·시청이 크지만 선수 연봉 부담도 큽니다. <b>포인트는 어느 종목이든 같은 구조</b>라는 점을 기억하세요.</p>
+  <div id="cats"></div>
+  <div class="btns"><button class="btn ghost" data-back>← 이전</button><button class="btn red" id="go2" disabled>캔버스 작성 →</button></div>
+  <div class="msg" id="m2"></div>
+</section>
+
+<!-- STEP 3 -->
+<section class="step" data-s="2">
+  <h2><small>STEP 3</small>작업 캔버스</h2>
+  <p class="help">종목마다 이유와 선수 수급, 예상 순위를 적으세요. 빈칸을 다 채우는 것보다 <b>근거 한 줄</b>이 더 중요합니다.</p>
+  <div id="canvas"></div>
+  <div class="total">
+    <div><small>사용 예산</small><b id="tB">0</b></div>
+    <div><small>예상 클럽 포인트</small><b class="r pts" id="tP">0</b></div>
+    <div><small>Top 8 진입 종목</small><b id="tT">0</b></div>
+  </div>
+  <div class="cmp">참고: 2026 클럽 챔피언 AG.AL은 <b>5,300점</b>이었다. 우리 예상 포인트는 그 <b id="pct">0%</b>.</div>
+  <div class="cmpbar"><i id="cmpI" style="width:0"></i></div>
+  <label class="f" for="risk">가장 큰 리스크 1개</label>
+  <textarea id="risk" placeholder="예: 모바일 종목 선수를 한국에서 구하기 어렵다 → 동남아 현지 팀 인수로 대응"></textarea>
+  <label class="f" for="concl">결론 한 줄 (발표 첫 문장)</label>
+  <input type="text" id="concl" placeholder="우리는 ○○·○○·○○을 골랐다. 이유는 …">
+  <div class="btns"><button class="btn ghost" data-back>← 이전</button><button class="btn red" id="send">제출하기</button></div>
+  <div class="msg" id="m3"></div>
+</section>
+
+<!-- STEP 4 -->
+<section class="step" data-s="3">
+  <h2><small>STEP 4</small>제출 완료 — 발표 준비</h2>
+  <p class="help">교수님 화면의 <b>발표 보드</b>에 우리 조 카드가 올라갑니다. 발표는 <b>2분</b>: 결론 → 근거 3개 → 리스크 1개 순서로.</p>
+  <div class="result" id="result"></div>
+  <div class="ok" id="okMsg">✓ 제출되었습니다</div>
+  <div class="btns"><button class="btn ghost" id="edit">← 고쳐서 다시 제출</button><a class="btn" id="boardLink" href="board.html" target="_blank" style="text-decoration:none">발표 보드 열기 ↗</a></div>
+</section>
+<input class="hp" id="website" tabindex="-1" autocomplete="off">
+</main>
+<footer>T1 Academy PTE 7기 · e스포츠 101 · 서형석 · 포인트 규정: EWC 2026 Club Championship</footer>
+
+<script>
+const ENDPOINT='https://script.google.com/macros/s/AKfycbzM70U-SX60sI1VCRHVXNgMd0SbzvO7ZRv8lXzaycyrA834HWaVsWHuN3UrkeuN3vMr/exec';
+const TEAMS={1:'김태인, 노현서, 오영택',2:'천지수, 서보영, 신가영',3:'황성민, 신민성, 주세영',4:'김보라, 유한별, 강예송',5:'신혜민, 안소민, 박래찬',6:'이시용, 백수연, 성효연'};
+const CATS=[
+ {k:'pc',name:'5인 PC 팀 종목',cost:30,note:'상금·시청 큼 · 연봉 부담 큼',games:['VALORANT','Counter-Strike 2','Dota 2']},
+ {k:'mob',name:'모바일 팀 종목',cost:20,note:'동남아·중국 시장 · 현지 선수 수급',games:['Mobile Legends: Bang Bang','PUBG MOBILE','Honor of Kings','Free Fire']},
+ {k:'mid',name:'소규모 팀 종목',cost:15,note:'중간 규모 · 지역 편차 큼',games:['Overwatch 2','Rainbow Six Siege','Apex Legends']},
+ {k:'solo',name:'개인 종목',cost:5,note:'비용 작고 포인트는 같은 구조',games:['EA SPORTS FC','철권 8','스트리트 파이터 6','TFT','트랙매니아']}];
+const RANKS=[['우승',1000],['2위',750],['3위',500],['4위',300],['5–8위',200],['8강 밖',0]];
+const SUPPLY=['한국 선수 중심','해외 선수 영입','한국+해외 혼합','현지 팀 인수·제휴'];
+const KEY='pte7w5';
+let st=JSON.parse(localStorage.getItem(KEY)||'null')||{step:0,code:'',team:0,members:'',picks:[],cv:{},risk:'',concl:'',id:Math.random().toString(36).slice(2)+Date.now().toString(36)};
+st.cv['LoL']=st.cv['LoL']||{};
+const $=id=>document.getElementById(id);
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+const costOf=g=>{for(const c of CATS)if(c.games.includes(g))return c.cost;return 0};
+const catOf=g=>{for(const c of CATS)if(c.games.includes(g))return c.name;return 'LoL (보유)'};
+const used=()=>st.picks.reduce((a,g)=>a+costOf(g),0);
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+function show(n){st.step=n;save();
+  document.querySelectorAll('section.step').forEach(s=>s.classList.toggle('on',+s.dataset.s===n));
+  document.querySelectorAll('#steps span').forEach((s,i)=>{s.className=i===n?'on':i<n?'done':''});
+  if(n===1)renderGames(); if(n===2)renderCanvas(); if(n===3)renderResult();
+  scrollTo({top:0,behavior:'smooth'});}
+
+/* step 1 */
+$('code').value=st.code;$('members').value=st.members;
+$('teams').innerHTML=Object.entries(TEAMS).map(([n,m])=>`<button class="team" data-t="${n}"><b>${n}조</b><small>${m}</small></button>`).join('');
+const markTeam=()=>document.querySelectorAll('.team').forEach(b=>b.classList.toggle('on',+b.dataset.t===st.team));markTeam();
+$('teams').onclick=e=>{const b=e.target.closest('.team');if(!b)return;st.team=+b.dataset.t;st.members=TEAMS[st.team];$('members').value=st.members;markTeam();save();};
+$('code').oninput=e=>{st.code=e.target.value.trim();save()};$('members').oninput=e=>{st.members=e.target.value;save()};
+$('go1').onclick=()=>{if(!st.code){$('m1').textContent='수업 코드를 입력하세요.';return}if(!st.team){$('m1').textContent='조를 고르세요.';return}$('m1').textContent='';show(1)};
+document.querySelectorAll('[data-back]').forEach(b=>b.onclick=()=>show(st.step-1));
+
+/* step 2 */
+function renderGames(){
+  const u=used();
+  $('cats').innerHTML=`<div class="cat"><b>보유 종목</b><span>이미 운영 중</span></div><div class="games"><div class="game fixed"><b>League of Legends</b><small>비용 0 · 기존 팀</small></div></div>`+
+  CATS.map(c=>`<div class="cat"><b>${c.name}<span class="cost">${c.cost}</span></b><span>${c.note}</span></div><div class="games">`+
+    c.games.map(g=>{const on=st.picks.includes(g);const no=!on&&(st.picks.length>=3||u+c.cost>100);
+      return `<button class="game${on?' on':''}${no?' no':''}" data-g="${esc(g)}"><b>${esc(g)}</b><small>비용 ${c.cost}</small></button>`}).join('')+`</div>`).join('');
+  $('bUsed').textContent=u;$('bUsed').className=u>100?'over':'';
+  $('bFill').style.width=Math.min(100,u)+'%';$('bFill').className='fill'+(u>=90?' full':'');
+  $('picked').innerHTML=`<span class="chip lol">LoL</span>`+st.picks.map(g=>`<span class="chip">${esc(g)}</span>`).join('');
+  $('go2').disabled=st.picks.length!==3;
+  $('m2').textContent=st.picks.length<3?`${3-st.picks.length}개 더 고르세요.`:'';
+}
+$('cats').onclick=e=>{const b=e.target.closest('.game');if(!b||b.classList.contains('fixed'))return;const g=b.dataset.g;
+  if(st.picks.includes(g))st.picks=st.picks.filter(x=>x!==g);
+  else{if(b.classList.contains('no')){$('m2').textContent=st.picks.length>=3?'종목은 LoL 포함 4개까지입니다.':'예산 100을 넘습니다.';return}st.picks.push(g)}
+  save();renderGames();};
+$('go2').onclick=()=>show(2);
+
+/* step 3 */
+function allGames(){return ['LoL',...st.picks]}
+function renderCanvas(){
+  $('canvas').innerHTML=allGames().map((g,i)=>{const c=st.cv[g]=st.cv[g]||{};const nm=g==='LoL'?'League of Legends (보유)':g;
+    return `<div class="gc" style="animation-delay:${i*.08}s" data-g="${esc(g)}"><h3>${esc(nm)}<em>${g==='LoL'?'비용 0':'비용 '+costOf(g)}</em></h3>
+    <label class="f">왜 이 종목인가 (시장·상금·한국의 강점)</label><textarea data-k="why" placeholder="근거 한 줄">${esc(c.why)}</textarea>
+    <div class="row2"><div><label class="f">선수 수급</label><select data-k="supply"><option value="">선택</option>${SUPPLY.map(s=>`<option${c.supply===s?' selected':''}>${s}</option>`).join('')}</select></div>
+    <div><label class="f">예상 순위</label><select data-k="rank"><option value="">선택</option>${RANKS.map(([r,p])=>`<option value="${r}"${c.rank===r?' selected':''}>${r} (${p.toLocaleString()}점)</option>`).join('')}</select></div></div></div>`}).join('');
+  $('risk').value=st.risk;$('concl').value=st.concl;totals();}
+$('canvas').oninput=$('canvas').onchange=e=>{const el=e.target;const box=el.closest('.gc');if(!box||!el.dataset.k)return;st.cv[box.dataset.g][el.dataset.k]=el.value;save();totals();};
+$('risk').oninput=e=>{st.risk=e.target.value;save()};$('concl').oninput=e=>{st.concl=e.target.value;save()};
+const ptsOf=r=>{const f=RANKS.find(x=>x[0]===r);return f?f[1]:0};
+function totals(){const gs=allGames();const p=gs.reduce((a,g)=>a+ptsOf((st.cv[g]||{}).rank),0);const t=gs.filter(g=>ptsOf((st.cv[g]||{}).rank)>0).length;
+  $('tB').textContent=used();countTo($('tP'),p);$('tT').textContent=t+' / 4';
+  const pc=Math.round(p/5300*100);$('pct').textContent=pc+'%';$('cmpI').style.width=Math.min(100,pc)+'%';return{p,t}}
+function countTo(el,to){const from=+el.dataset.v||0;el.dataset.v=to;const t0=performance.now();
+  const f=n=>{const k=Math.min(1,(n-t0)/500);el.textContent=Math.round(from+(to-from)*(1-Math.pow(1-k,3))).toLocaleString();if(k<1)requestAnimationFrame(f)};requestAnimationFrame(f)}
+
+$('send').onclick=async()=>{
+  const gs=allGames();
+  if(gs.some(g=>!(st.cv[g]||{}).rank)){$('m3').textContent='모든 종목의 예상 순위를 고르세요.';return}
+  if(!st.concl.trim()){$('m3').textContent='결론 한 줄을 적어 주세요.';return}
+  const {p}=totals();
+  const body={kind:'pte101_w5',classCode:st.code,website:$('website').value,id:st.id+'-'+Date.now().toString(36),team:st.team,members:st.members,
+    budget:used(),points:p,conclusion:st.concl,risk:st.risk,
+    games:gs.map(g=>{const c=st.cv[g]||{};return{name:g==='LoL'?'League of Legends':g,cat:catOf(g),cost:g==='LoL'?0:costOf(g),why:c.why||'',supply:c.supply||'',rank:c.rank||'',points:ptsOf(c.rank)}})};
+  $('send').disabled=true;$('m3').textContent='제출 중…';
+  try{const r=await fetch(ENDPOINT,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body)});const j=await r.json();
+    if(!j.ok){$('m3').textContent=j.error||'제출에 실패했습니다.';$('send').disabled=false;return}
+    st.submitted=Date.now();save();$('m3').textContent='';$('send').disabled=false;show(3);
+  }catch(err){$('m3').textContent='네트워크 오류 — 잠시 뒤 다시 눌러 주세요. (작성 내용은 저장되어 있습니다)';$('send').disabled=false}};
+
+/* step 4 */
+function renderResult(){const gs=allGames();
+  $('result').innerHTML=`<h3>${st.team}조 · ${esc(st.members)}</h3><div class="t">예상 ${totals().p.toLocaleString()}점 · 예산 ${used()}</div><div class="c">${esc(st.concl)}</div>
+   <div class="rg">${gs.map((g,i)=>{const c=st.cv[g]||{};return `<div style="animation-delay:${.1+i*.1}s"><b>${esc(g==='LoL'?'LoL':g)}</b><small>${esc(c.rank||'')} · ${esc(c.supply||'')}</small></div>`}).join('')}</div>`;
+  $('okMsg').style.display=st.submitted?'inline-flex':'none';
+  $('boardLink').href='board.html?code='+encodeURIComponent(st.code)+'#team-'+st.team;}
+$('edit').onclick=()=>show(2);
+show(st.step||0);
+</script>
+</body>
+</html>

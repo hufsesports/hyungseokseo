@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>팬덤 비즈니스&amp;마케팅 · 5주차 미니 프로젝트 — STP 스프린트</title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+:root{--red:#E0012C;--ink:#1d1d1f;--body:#4a4a4a;--mute:#8a8a8a;--line:#e4e4e4;--g1:#f4f4f4;--dark:#1f1f1f;--gold:#B8955A;--ease:cubic-bezier(.2,.8,.2,1)}
+*{box-sizing:border-box}
+html,body{margin:0;background:#fff;color:var(--ink);font-family:"Pretendard Variable",Pretendard,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit;color:inherit}
+header{background:var(--dark);color:#fff;padding:22px 20px 26px;position:relative;overflow:hidden}
+header::after{content:"";position:absolute;left:0;bottom:0;height:4px;width:100%;background:var(--red);transform-origin:left;animation:bar 1.2s var(--ease) both}
+@keyframes bar{from{transform:scaleX(0)}}
+.wrap{max-width:980px;margin:0 auto;padding:0 20px}
+.kicker{font-size:13px;letter-spacing:.12em;color:#ff4d6a;font-weight:700}
+h1{font-size:clamp(26px,5vw,40px);margin:6px 0 6px;letter-spacing:-.02em;line-height:1.2}
+.lead{color:#cfcfcf;font-size:15px;margin:0;line-height:1.55}
+.steps{display:flex;gap:6px;margin:22px 0 0;flex-wrap:wrap}
+.steps span{font-size:13px;padding:6px 12px;border-radius:20px;background:#333;color:#aaa;transition:.3s}
+.steps span.on{background:var(--red);color:#fff}.steps span.done{background:#555;color:#fff}
+main{padding:26px 0 120px}
+section.step{display:none;animation:in .5s var(--ease) both}section.step.on{display:block}
+@keyframes in{from{opacity:0;transform:translateY(16px)}}
+h2{font-size:24px;margin:8px 0 6px}
+h2 small{display:block;font-size:13px;color:var(--red);font-weight:700;letter-spacing:.08em;margin-bottom:4px}
+p.help{color:var(--body);margin:0 0 18px;line-height:1.6;font-size:15px}
+.mission{background:var(--dark);color:#fff;padding:20px 22px;border-radius:4px;line-height:1.6;margin:14px 0}
+.mission b{color:#ff4d6a}
+label.f{display:block;font-weight:700;font-size:14px;margin:16px 0 6px}
+input[type=text],select,textarea{width:100%;border:1.5px solid var(--line);border-radius:6px;padding:12px 13px;background:#fff;font-size:15px;transition:border .2s}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--ink)}
+textarea{min-height:66px;resize:vertical;line-height:1.5}
+.teams{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.team{border:1.5px solid var(--line);border-radius:8px;padding:13px 14px;cursor:pointer;background:#fff;text-align:left;transition:.25s var(--ease)}
+.team b{display:block;font-size:15px}.team em{display:block;font-style:normal;font-size:12px;color:var(--red);font-weight:700;margin-bottom:2px}
+.team small{color:var(--mute);font-size:13px}
+.team:hover{border-color:var(--ink);transform:translateY(-2px)}
+.team.on{border-color:var(--red);background:#fff1f3;box-shadow:0 6px 18px rgba(224,1,44,.15)}
+.btns{display:flex;gap:10px;margin-top:26px;flex-wrap:wrap}
+.btn{border:0;border-radius:40px;padding:14px 26px;font-weight:700;font-size:16px;cursor:pointer;background:var(--ink);color:#fff;transition:.2s;text-decoration:none;display:inline-block}
+.btn.red{background:var(--red)}.btn.ghost{background:#fff;color:var(--ink);border:1.5px solid var(--ink)}
+.btn:disabled{opacity:.35;cursor:not-allowed}
+.msg{margin-top:12px;font-size:14px;color:var(--red);min-height:20px}
+.seg{border:1.5px solid var(--line);border-radius:10px;padding:16px 18px;margin:14px 0;background:#fff;animation:in .5s var(--ease) both;position:relative}
+.seg h3{margin:0;font-size:18px;display:flex;gap:10px;align-items:center}
+.seg h3 .tag{background:var(--ink);color:#fff;border-radius:6px;padding:2px 10px;font-size:14px}
+.seg.best{border-color:var(--red);box-shadow:0 8px 22px rgba(224,1,44,.12)}
+.seg.best h3 .tag{background:var(--red)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1.5px solid var(--line);border-radius:16px;padding:6px 12px;font-size:13px;cursor:pointer;background:#fff;transition:.2s}
+.chip.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.score{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:6px}
+@media(max-width:600px){.score{grid-template-columns:repeat(2,1fr)}}
+.sc label{display:block;font-size:13px;font-weight:700;margin-bottom:4px}
+.sc .dots{display:flex;gap:4px}
+.sc .dots button{flex:1;height:34px;border-radius:6px;border:1.5px solid var(--line);background:#fff;cursor:pointer;font-weight:700;font-size:14px;transition:.2s var(--ease)}
+.sc .dots button.on{background:var(--red);border-color:var(--red);color:#fff}
+.tot{position:absolute;right:16px;top:14px;font-size:13px;color:var(--mute)}
+.tot b{font-size:22px;color:var(--ink);font-variant-numeric:tabular-nums}
+.seg.best .tot b{color:var(--red)}
+.rank{background:var(--g1);border-radius:10px;padding:14px 16px;margin:16px 0}
+.rk{display:grid;grid-template-columns:90px 1fr 50px;gap:10px;align-items:center;margin:6px 0;font-size:14px}
+.rk .t{height:14px;background:#e3e3e3;border-radius:8px;overflow:hidden}
+.rk .t i{display:block;height:100%;background:var(--ink);border-radius:8px;transition:width .6s var(--ease)}
+.rk.best .t i{background:var(--red)}
+.pick{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.pick button{border:1.5px solid var(--line);border-radius:10px;padding:14px;background:#fff;cursor:pointer;text-align:left;transition:.25s var(--ease)}
+.pick button b{display:block;font-size:16px}.pick button small{color:var(--mute)}
+.pick button.on{background:var(--ink);color:#fff;border-color:var(--ink)}.pick button.on small{color:#bbb}
+.pos{background:var(--dark);color:#fff;border-radius:10px;padding:18px 20px;font-size:19px;line-height:1.7;margin-top:12px}
+.pos input{background:#2b2b2b;border:0;border-bottom:2px solid var(--red);color:#fff;border-radius:4px;padding:4px 8px;width:auto;min-width:140px;font-size:17px;display:inline-block}
+.levers{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+@media(max-width:600px){.levers{grid-template-columns:repeat(2,1fr)}.pick{grid-template-columns:1fr}}
+.levers button{border:1.5px solid var(--line);border-radius:8px;padding:10px;background:#fff;cursor:pointer;font-weight:700}
+.levers button small{display:block;font-weight:500;color:var(--mute);font-size:12px}
+.levers button.on{background:var(--red);border-color:var(--red);color:#fff}.levers button.on small{color:#ffd0d8}
+.result{background:var(--dark);color:#fff;border-radius:12px;padding:24px;margin-top:10px}
+.result h3{margin:0;font-size:14px;color:#ff4d6a;letter-spacing:.1em}
+.result .t{font-size:24px;font-weight:800;margin:6px 0 12px;line-height:1.45}
+.result .p{background:#2c2c2c;border-radius:8px;padding:14px;margin-top:8px}
+.ok{display:inline-flex;align-items:center;gap:8px;background:#e9f8ef;color:#137a3a;padding:10px 14px;border-radius:8px;font-weight:700;margin-top:14px}
+footer{color:var(--mute);font-size:12px;text-align:center;padding:30px 0}
+.hp{position:absolute;left:-9999px}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <div class="kicker">T1 ACADEMY · 팬덤 비즈니스 &amp; 마케팅 · 5주차 미니 프로젝트</div>
+  <h1>STP 스프린트</h1>
+  <p class="lead">중간과제 분석 대상의 팬을 세 갈래로 나누고, 한 곳을 골라 포지셔닝 문장과 신상품 1개를 제안하라.</p>
+  <div class="steps" id="steps"><span>① 팀·대상</span><span>② 세그먼트 3</span><span>③ 표적·포지셔닝</span><span>④ 신상품·제출</span><span>⑤ 발표</span></div>
+</div></header>
+<main class="wrap">
+
+<section class="step" data-s="0">
+  <h2><small>STEP 1</small>입장하기</h2>
+  <p class="help">수업 코드와 우리 팀을 고르세요. 작성 내용은 이 브라우저에 자동 저장됩니다. <b>팀당 1명</b>이 대표로 작성합니다.</p>
+  <label class="f" for="code">수업 코드</label><input type="text" id="code" placeholder="교수님이 알려준 코드" autocomplete="off">
+  <label class="f">우리 팀 (중간고사 팀)</label><div class="teams" id="teams"></div>
+  <label class="f" for="members">팀원</label><input type="text" id="members">
+  <label class="f" for="subject">분석 대상 (중간고사와 같게 — 팀 또는 게임사 1곳)</label><input type="text" id="subject" placeholder="예: T1">
+  <div class="mission"><b>MISSION</b> — 세그먼트 3개 → 표적 1개 → 포지셔닝 문장 → 신상품 1개. 모든 팬을 잡으려는 전략은 <b>누구에게도 특별하지 않다.</b></div>
+  <div class="btns"><button class="btn red" id="go0">세그먼트 나누러 가기 →</button></div><div class="msg" id="m0"></div>
+</section>
+
+<section class="step" data-s="1">
+  <h2><small>STEP 2</small>세그먼트 3개</h2>
+  <p class="help">누구인지(동기·행동)를 한 줄로, 나눈 기준을 고르고, 네 가지 기준을 1~5점으로 매기세요. 합계가 가장 높은 세그먼트가 빨갛게 표시됩니다.</p>
+  <div id="segs"></div>
+  <div class="rank" id="rank"></div>
+  <div class="btns"><button class="btn ghost" data-back>← 이전</button><button class="btn red" id="go1">표적 고르기 →</button></div><div class="msg" id="m1"></div>
+</section>
+
+<section class="step" data-s="2">
+  <h2><small>STEP 3</small>표적과 포지셔닝</h2>
+  <p class="help">점수 1위가 꼭 정답은 아닙니다. 우리가 고른 이유를 말할 수 있으면 됩니다.</p>
+  <div class="pick" id="pick"></div>
+  <label class="f" for="why">이 표적을 고른 이유 (한 줄)</label><textarea id="why" placeholder="예: 규모는 작지만 구매 빈도가 높고, 멤버십으로 닿을 수 있다"></textarea>
+  <label class="f">포지셔닝 문장</label>
+  <div class="pos">우리 <span id="subj2">대상</span>은(는) <input id="p1" placeholder="표적 팬">에게<br><input id="p2" placeholder="차별적 가치" style="min-width:260px">인 팀이다.</div>
+  <div class="btns"><button class="btn ghost" data-back>← 이전</button><button class="btn red" id="go2">신상품 만들기 →</button></div><div class="msg" id="m2"></div>
+</section>
+
+<section class="step" data-s="3">
+  <h2><small>STEP 4</small>표적을 위한 신상품 1개</h2>
+  <label class="f" for="pn">상품 이름</label><input type="text" id="pn" placeholder="예: 직관 러버 시즌 패스">
+  <label class="f" for="pd">무엇인가 (구성·채널·시기)</label><textarea id="pd"></textarea>
+  <label class="f" for="pp">가격대</label><input type="text" id="pp" placeholder="예: 39,000원 / 연 99,000원">
+  <label class="f">팬 매출 공식에서 키우는 레버</label>
+  <div class="levers" id="levers"></div>
+  <div class="btns"><button class="btn ghost" data-back>← 이전</button><button class="btn red" id="send">제출하기</button></div><div class="msg" id="m3"></div>
+</section>
+
+<section class="step" data-s="4">
+  <h2><small>STEP 5</small>제출 완료 — 발표 준비</h2>
+  <p class="help">교수님 화면의 <b>발표 보드</b>에 우리 팀 카드가 올라갑니다. 발표는 <b>2분</b>: 포지셔닝 문장으로 시작 → 표적을 고른 이유 → 신상품.</p>
+  <div class="result" id="result"></div>
+  <div class="ok" id="okMsg">✓ 제출되었습니다</div>
+  <div class="btns"><button class="btn ghost" id="edit">← 고쳐서 다시 제출</button><a class="btn" id="boardLink" href="board.html" target="_blank">발표 보드 열기 ↗</a></div>
+</section>
+<input class="hp" id="website" tabindex="-1" autocomplete="off">
+</main>
+<footer>T1 Academy PTE 7기 · 팬덤 비즈니스 &amp; 마케팅 · 서형석</footer>
+<script>
+const ENDPOINT='https://script.google.com/macros/s/AKfycbzM70U-SX60sI1VCRHVXNgMd0SbzvO7ZRv8lXzaycyrA834HWaVsWHuN3UrkeuN3vMr/exec';
+const TEAMS={1:['파트너십으로 잇는 사람들','임도영, 이준우, 김상윤'],2:['스포츠에서 건너온 마케터','조용석, 김동환, 김지현'],3:['현장에서 팬을 맞이하는 사람들','윤하진, 오영택, 박정호'],
+ 4:['팬 이벤트를 만드는 사람들','이지윤, 김희정, 김경빈'],5:['경기장에 사람을 모으는 법','임서현, 조민규, 남유진'],6:['팬심이 매출이 되는 길','김시은, 주세영, 김솔'],
+ 7:['콘텐츠로 팬과 대화하는 사람들','신민성, 배민국, 김현지'],8:['LoL 밖의 팬덤','이은지, 박채현, 이다빈'],9:['새로 입덕한 팬의 눈','강예송, 김가영, 백수연']};
+const AXES=['지리','인구통계','심리','행동'];const CRIT=[['size','규모'],['growth','성장'],['access','접근'],['fit','적합']];
+const LEVERS=[['팬 수','신규 유입'],['전환','첫 구매'],['객단가','더 비싸게'],['빈도','더 자주']];
+const KEY='pte7fdb5';const $=id=>document.getElementById(id);
+let st=JSON.parse(localStorage.getItem(KEY)||'null')||{step:0,code:'',team:0,members:'',subject:'',segs:[{},{},{}],target:null,why:'',p1:'',p2:'',pn:'',pd:'',pp:'',lever:'',id:Math.random().toString(36).slice(2)+Date.now().toString(36)};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const tot=s=>CRIT.reduce((a,[k])=>a+(+s[k]||0),0);
+const best=()=>{let b=-1,bi=null;st.segs.forEach((s,i)=>{const t=tot(s);if(t>b){b=t;bi=i}});return b>0?bi:null};
+function show(n){st.step=n;save();document.querySelectorAll('section.step').forEach(s=>s.classList.toggle('on',+s.dataset.s===n));
+  document.querySelectorAll('#steps span').forEach((s,i)=>s.className=i===n?'on':i<n?'done':'');
+  ({1:renderSegs,2:renderPick,3:renderProd,4:renderResult}[n]||(()=>{}))();scrollTo({top:0,behavior:'smooth'})}
+document.querySelectorAll('[data-back]').forEach(b=>b.onclick=()=>show(st.step-1));
+/* 1 */
+['code','members','subject'].forEach(k=>{$(k).value=st[k];$(k).oninput=e=>{st[k]=e.target.value.trim?e.target.value:e.target.value;save()}});
+$('teams').innerHTML=Object.entries(TEAMS).map(([n,[t,m]])=>`<button class="team" data-t="${n}"><em>TEAM ${n}</em><b>${t}</b><small>${m}</small></button>`).join('');
+const mark=()=>document.querySelectorAll('.team').forEach(b=>b.classList.toggle('on',+b.dataset.t===st.team));mark();
+$('teams').onclick=e=>{const b=e.target.closest('.team');if(!b)return;st.team=+b.dataset.t;st.members=TEAMS[st.team][1];$('members').value=st.members;mark();save()};
+$('go0').onclick=()=>{const m=$('m0');if(!st.code.trim())return m.textContent='수업 코드를 입력하세요.';if(!st.team)return m.textContent='팀을 고르세요.';if(!st.subject.trim())return m.textContent='분석 대상을 적어 주세요.';m.textContent='';show(1)};
+/* 2 */
+function renderSegs(){const bi=best();
+  $('segs').innerHTML=st.segs.map((s,i)=>`<div class="seg${i===bi?' best':''}" data-i="${i}" style="animation-delay:${i*.08}s"><h3><span class="tag">${'ABC'[i]}</span>세그먼트 ${'ABC'[i]}</h3>
+   <div class="tot">합계 <b>${tot(s)}</b>/20</div>
+   <label class="f">이름</label><input type="text" data-k="name" value="${esc(s.name)}" placeholder="예: 직관 러버 코어 팬">
+   <label class="f">누구인가 (동기·행동)</label><textarea data-k="who" placeholder="예: 연 5회 이상 직관, 굿즈를 시즌마다 산다">${esc(s.who)}</textarea>
+   <label class="f">나눈 기준</label><div class="chips">${AXES.map(a=>`<button class="chip${(s.axes||[]).includes(a)?' on':''}" data-a="${a}">${a}</button>`).join('')}</div>
+   <div class="score">${CRIT.map(([k,l])=>`<div class="sc"><label>${l}</label><div class="dots">${[1,2,3,4,5].map(v=>`<button data-c="${k}" data-v="${v}" class="${(+s[k]||0)>=v?'on':''}">${v}</button>`).join('')}</div></div>`).join('')}</div></div>`).join('');
+  renderRank()}
+function renderRank(){const bi=best();$('rank').innerHTML='<b style="font-size:14px">점수 비교</b>'+st.segs.map((s,i)=>`<div class="rk${i===bi?' best':''}"><span>${'ABC'[i]} ${esc((s.name||'').slice(0,6))}</span><div class="t"><i style="width:${tot(s)/20*100}%"></i></div><b>${tot(s)}</b></div>`).join('')}
+$('segs').oninput=e=>{const box=e.target.closest('.seg');if(!box||!e.target.dataset.k)return;st.segs[box.dataset.i][e.target.dataset.k]=e.target.value;save();renderRank()};
+$('segs').onclick=e=>{const box=e.target.closest('.seg');if(!box)return;const s=st.segs[box.dataset.i];
+  if(e.target.dataset.a){s.axes=s.axes||[];const a=e.target.dataset.a;s.axes=s.axes.includes(a)?s.axes.filter(x=>x!==a):[...s.axes,a];e.target.classList.toggle('on')}
+  else if(e.target.dataset.c){s[e.target.dataset.c]=+e.target.dataset.v;const bi=best();
+    box.querySelectorAll(`[data-c="${e.target.dataset.c}"]`).forEach(b=>b.classList.toggle('on',+b.dataset.v<=+e.target.dataset.v));
+    document.querySelectorAll('.seg').forEach((el,i)=>{el.classList.toggle('best',i===bi);el.querySelector('.tot b').textContent=tot(st.segs[i])});renderRank()}
+  save()};
+$('go1').onclick=()=>{if(st.segs.some(s=>!(s.name||'').trim()))return $('m1').textContent='세그먼트 3개의 이름을 모두 적어 주세요.';if(st.segs.some(s=>CRIT.some(([k])=>!s[k])))return $('m1').textContent='네 가지 기준 점수를 모두 매겨 주세요.';$('m1').textContent='';if(st.target===null)st.target=best();show(2)};
+/* 3 */
+function renderPick(){const bi=best();$('subj2').textContent=st.subject||'대상';
+  $('pick').innerHTML=st.segs.map((s,i)=>`<button data-i="${i}" class="${st.target===i?'on':''}"><b>${'ABC'[i]} · ${esc(s.name)}</b><small>${tot(s)}점${i===bi?' · 점수 1위':''}</small></button>`).join('');
+  if(!st.p1&&st.target!==null)st.p1=(st.segs[st.target]||{}).name||'';$('why').value=st.why;$('p1').value=st.p1;$('p2').value=st.p2;save()}
+$('pick').onclick=e=>{const b=e.target.closest('button');if(!b)return;st.target=+b.dataset.i;st.p1=st.segs[st.target].name;save();renderPick()};
+['why','p1','p2'].forEach(k=>$(k).oninput=e=>{st[k]=e.target.value;save()});
+$('go2').onclick=()=>{if(st.target===null)return $('m2').textContent='표적을 고르세요.';if(!st.p1.trim()||!st.p2.trim())return $('m2').textContent='포지셔닝 문장의 빈칸을 채워 주세요.';$('m2').textContent='';show(3)};
+/* 4 */
+function renderProd(){['pn','pd','pp'].forEach(k=>$(k).value=st[k]);$('levers').innerHTML=LEVERS.map(([l,s])=>`<button data-l="${l}" class="${st.lever===l?'on':''}">${l}<small>${s}</small></button>`).join('')}
+['pn','pd','pp'].forEach(k=>$(k).oninput=e=>{st[k]=e.target.value;save()});
+$('levers').onclick=e=>{const b=e.target.closest('button');if(!b)return;st.lever=b.dataset.l;save();renderProd()};
+const posText=()=>`우리 ${st.subject}은(는) ${st.p1}에게 ${st.p2}인 팀이다.`;
+$('send').onclick=async()=>{if(!st.pn.trim())return $('m3').textContent='상품 이름을 적어 주세요.';if(!st.lever)return $('m3').textContent='키우는 레버를 고르세요.';
+  const body={kind:'fdb_w5',classCode:st.code.trim(),website:$('website').value,id:st.id+'-'+Date.now().toString(36),team:st.team,members:st.members,subject:st.subject,
+    segments:st.segs.map(s=>({name:s.name||'',who:s.who||'',axes:s.axes||[],size:+s.size||0,growth:+s.growth||0,access:+s.access||0,fit:+s.fit||0,total:tot(s)})),
+    target:st.target,why:st.why,positioning:posText(),product:{name:st.pn,desc:st.pd,price:st.pp,lever:st.lever}};
+  $('send').disabled=true;$('m3').textContent='제출 중…';
+  try{const j=await fetch(ENDPOINT,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body)}).then(r=>r.json());
+    $('send').disabled=false;if(!j.ok)return $('m3').textContent=j.error||'제출에 실패했습니다.';st.submitted=Date.now();save();$('m3').textContent='';show(4)}
+  catch(err){$('send').disabled=false;$('m3').textContent='네트워크 오류 — 잠시 뒤 다시 눌러 주세요. (작성 내용은 저장되어 있습니다)'}};
+/* 5 */
+function renderResult(){const t=st.segs[st.target]||{};
+  $('result').innerHTML=`<h3>TEAM ${st.team} · ${esc((TEAMS[st.team]||[''])[0])}</h3><div class="t">${esc(posText())}</div>
+  <div class="p"><b>표적</b> · ${esc(t.name)} (${tot(t)}점) — ${esc(st.why)}</div><div class="p"><b>신상품</b> · ${esc(st.pn)} · ${esc(st.pp)} · 레버: ${esc(st.lever)}<br><span style="color:#bbb">${esc(st.pd)}</span></div>`;
+  $('okMsg').style.display=st.submitted?'inline-flex':'none';$('boardLink').href='board.html?code='+encodeURIComponent(st.code.trim())}
+$('edit').onclick=()=>show(3);
+show(st.step||0);
+</script>
+</body>
+</html>

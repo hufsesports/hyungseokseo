@@ -8,7 +8,10 @@
  * [2026.12 추가] 5주차 미니 프로젝트 "우리 구단의 EWC 포트폴리오" (hyungseokseo.com/pte7/w5/)
  *  - kind === 'pte101_w5' 인 POST → 'W5_EWC포트폴리오' 탭에 조별 제출 1건 = 1행
  *  - GET ?mode=w5board&code=수업코드 → 조별 마지막 제출만 JSON으로 (발표 보드용)
+ * [2026.12 추가] 팬덤 비즈니스&마케팅 5주차 "STP 스프린트" (hyungseokseo.com/pte7/fdb5/, 수업 코드 FDB_CODE)
+ *  - kind === 'fdb_w5' 인 POST → 'FDB5_STP스프린트' 탭 · GET ?mode=fdb5board&code=FDB_CODE
  */
+const FDB_CODE = 'T1FDB7';
 const CLASS_CODE = 'T1PTE7'; // 수업 시간에 학생들에게 알려줄 코드 (대소문자 무시)
 const SHEET_ID = '16_Oem1Tlqh2o48OeAQgj0U3YCU9BFfh4degOfLvaSTc'; // 응답 시트
 const WIDE = '응답';
@@ -20,6 +23,10 @@ function doPost(e) {
   try {
     const d = JSON.parse(e.postData.contents);
     if (d.website) return out_({ ok: true }); // 스팸 봇
+    if (d.kind === 'fdb_w5') {
+      if (String(d.classCode || '').trim().toUpperCase() !== FDB_CODE) return out_({ ok: false, error: '수업 코드가 올바르지 않습니다.' });
+      return out_(saveFdb5_(d));
+    }
     if (String(d.classCode || '').trim().toUpperCase() !== CLASS_CODE.toUpperCase()) {
       return out_({ ok: false, error: '수업 코드가 올바르지 않습니다.' });
     }
@@ -64,7 +71,40 @@ function doGet(e) {
     if (String(p.code || '').trim().toUpperCase() !== CLASS_CODE.toUpperCase()) return out_({ ok: false, error: '수업 코드가 올바르지 않습니다.' });
     return out_({ ok: true, teams: w5Board_() });
   }
+  if (p.mode === 'fdb5board') {
+    if (String(p.code || '').trim().toUpperCase() !== FDB_CODE) return out_({ ok: false, error: '수업 코드가 올바르지 않습니다.' });
+    return out_({ ok: true, teams: fdb5Board_() });
+  }
   return out_({ ok: true, service: 'T1A PTE 101 welcome' });
+}
+
+// ---------- 팬덤 비즈니스&마케팅 5주차 ----------
+const F5 = 'FDB5_STP스프린트';
+const F5_HEAD = ['SUBMITTED_AT', 'SUBMISSION_ID', 'TEAM', 'MEMBERS', 'SUBJECT', 'TARGET', 'POSITIONING', 'PRODUCT', 'LEVER', 'PAYLOAD_JSON'];
+
+function saveFdb5_(d) {
+  const team = Number(d.team);
+  if (!(team >= 1 && team <= 12)) return { ok: false, error: '팀 번호가 올바르지 않습니다.' };
+  const ss = SpreadsheetApp.openById(SHEET_ID);
+  const sh = ss.getSheetByName(F5) || ss.insertSheet(F5);
+  if (sh.getLastRow() === 0) sh.appendRow(F5_HEAD);
+  const t = (d.segments || [])[Number(d.target)] || {};
+  sh.appendRow([new Date(), String(d.id || ''), team, safe_(String(d.members || '')), safe_(String(d.subject || '')), safe_(String(t.name || '')),
+    safe_(String(d.positioning || '')), safe_(String((d.product || {}).name || '')), safe_(String((d.product || {}).lever || '')), JSON.stringify(d).slice(0, 45000)]);
+  return { ok: true };
+}
+
+function fdb5Board_() {
+  const sh = SpreadsheetApp.openById(SHEET_ID).getSheetByName(F5);
+  if (!sh || sh.getLastRow() < 2) return [];
+  const rows = sh.getRange(2, 1, sh.getLastRow() - 1, F5_HEAD.length).getValues();
+  const latest = {};
+  rows.forEach((r) => {
+    let p = {};
+    try { p = JSON.parse(r[9]); } catch (err) {}
+    latest[r[2]] = { team: r[2], at: r[0], members: r[3], subject: r[4], segments: p.segments || [], target: p.target, positioning: r[6], why: p.why || '', product: p.product || {} };
+  });
+  return Object.keys(latest).sort((a, b) => a - b).map((k) => latest[k]);
 }
 
 // ---------- 5주차 미니 프로젝트 ----------

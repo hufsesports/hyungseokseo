@@ -91,9 +91,9 @@ async function load(){
   if(!code){$('st').textContent='수업 코드를 입력하세요';return}
   try{const r=await fetch(ENDPOINT+'?mode=w5board&code='+encodeURIComponent(code)+'&t='+Date.now());const j=await r.json();
     if(!j.ok){$('st').textContent=j.error||'불러오기 실패';$('dot').className='dot';return}
-    localStorage.setItem('pte7code',code);const nd={};j.teams.forEach(t=>nd[t.team]=t);
+    localStorage.setItem('pte7code',code);const nd={};j.teams.forEach(t=>{if(TEAMS[t.team])nd[t.team]=t});
     const fresh=Object.keys(nd).filter(k=>!data[k]||String(data[k].at)!==String(nd[k].at));data=nd;render(fresh);
-    $('dot').className='dot live';$('st').textContent='실시간 · 제출 '+j.teams.length+'/6 조';
+    $('dot').className='dot live';$('st').textContent='실시간 · 제출 '+Object.keys(nd).length+'/6 조';
   }catch(e){$('st').textContent='연결 오류 — 재시도 중';$('dot').className='dot'}}
 function render(fresh){
   const max=Math.max(5300,...Object.values(data).map(t=>+t.points||0));

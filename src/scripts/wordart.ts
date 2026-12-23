@@ -10,7 +10,8 @@ import fontData from '../data/wordart-font.json';
 
 export const ASPECT = 4.2;
 const BASE = '#f4f6f8'; // From, to — 무광 흰색
-const ACCENT = '#0d3a66'; // 한 글자 단어(E, F) — 사이트 네이비
+// 한 글자 단어의 강조색: E 네이비, F 퍼플
+const ACCENT: Record<string, string> = { E: '#0d3a66', F: '#5b2bb5' };
 
 export function createWordart(canvas: HTMLCanvasElement, text: string) {
   const renderer = new WebGLRenderer({ canvas, alpha: true, antialias: true, preserveDrawingBuffer: false });
@@ -28,7 +29,7 @@ export function createWordart(canvas: HTMLCanvasElement, text: string) {
   const mat = (c: string) =>
     new MeshPhysicalMaterial({ color: new Color(c), roughness: 0.5, metalness: 0, clearcoat: 0.25, clearcoatRoughness: 0.4 });
   const base = mat(BASE);
-  const accent = mat(ACCENT);
+  const accents = Object.fromEntries(Object.entries(ACCENT).map(([k, c]) => [k, mat(c)]));
 
   // 한 글자 단어(E, F)만 강조색. 바닥선에 나란히 세웁니다.
   const word = new Group();
@@ -42,7 +43,7 @@ export function createWordart(canvas: HTMLCanvasElement, text: string) {
       const g = new ExtrudeGeometry(font.generateShapes(ch, size), {
         depth, curveSegments: 20, bevelEnabled: true, bevelThickness: bevel, bevelSize: bevel * 0.7, bevelOffset: -bevel * 0.35, bevelSegments: 5,
       });
-      const m = new Mesh(g, big ? accent : base);
+      const m = new Mesh(g, big ? (accents[ch] ?? base) : base);
       m.position.set(x, 0, -depth / 2);
       m.castShadow = m.receiveShadow = true;
       word.add(m);

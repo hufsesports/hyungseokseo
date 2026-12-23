@@ -23,6 +23,7 @@ export const nav: { label: L; href: string }[] = [
 export const ui = {
   about: { ko: '소개', en: 'About' },
   career: { ko: '경력', en: 'Career' },
+  present: { ko: '현재', en: 'Present' },
   education: { ko: '학력·자격', en: 'Education & Credentials' },
   journey: { ko: '발자취', en: 'Journey' },
   journeyIntro: {
@@ -64,6 +65,7 @@ export const intro = {
 };
 
 // 경력: 한국외대 교수 프로필(sport.hufs.ac.kr) 기준. 최신순.
+// 날짜가 '–'로 끝나면(진행 중) 화면에서 '현재' 한 칸에 자동으로 묶입니다.
 export const career: { date: string; ko: string; en: string; sub?: { date: string; ko: string; en: string }[] }[] = [
   { date: '2024.03 –', ko: '한국외국어대학교 글로벌스포츠산업학부 겸임교수', en: 'Adjunct Professor, Division of Global Sports Industry, HUFS' },
   { date: '2023.01 –', ko: '사단법인 한국대학e스포츠발전협의회 이사', en: 'Board Member, Korea University Esports Development Council' },

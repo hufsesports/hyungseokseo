@@ -5,6 +5,10 @@ import Hero from './Hero.astro';
 import Journey from './Journey.astro';
 import T from './T.astro';
 import { hero, intro, career, education, publications, projects, focus, teaching, links, ui } from '../data/site';
+// 끝나는 날짜가 없는 경력('2024.03 –')은 '현재' 한 칸에 모읍니다.
+const isNow = (c: { date: string }) => /–\s*$/.test(c.date);
+const now = career.filter(isNow);
+const past = career.filter((c) => !isNow(c));
 ---
 <Base current="Home">
   <Hero title={hero.tagline} title2={hero.tagline2} depth />
@@ -18,7 +22,15 @@ import { hero, intro, career, education, publications, projects, focus, teaching
 
     <h3 class="sub-h" id="career"><T t={ui.career} /></h3>
     <ol class="tl">
-      {career.map((c) => (
+      {now.length > 0 && (
+        <li>
+          <span class="d"><T t={ui.present} /></span>
+          <ul class="now">
+            {now.map((c) => <li><span class="k"><T t={c} /></span> <span class="since">{c.date}</span></li>)}
+          </ul>
+        </li>
+      )}
+      {past.map((c) => (
         <li>
           <span class="d">{c.date}</span>
           <div>
@@ -157,6 +169,9 @@ import { hero, intro, career, education, publications, projects, focus, teaching
   }
   .d { color: var(--navy); font-weight: 600; font-size: 0.88rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
   .k { margin: 0; font-weight: 600; }
+  .now { margin: 0; padding: 0; list-style: none; }
+  .now li + li { margin-top: 0.35rem; }
+  .since { color: var(--muted); font-size: 0.82rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
   .subtl { margin: 0.5rem 0 0; padding: 0; list-style: none; font-size: 0.92rem; color: var(--muted); }
   .subtl li { display: grid; grid-template-columns: 8.5rem 1fr; gap: 0.75rem; padding: 0.15rem 0; }
   .subtl .d { font-weight: 500; font-size: 0.82rem; color: var(--muted); }

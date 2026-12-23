@@ -55,7 +55,7 @@ const past = career.filter((c) => !isNow(c));
 
   <Band title={ui.journey} id="journey">
     <p class="center muted"><T t={ui.journeyIntro} /></p>
-    <Journey />
+    <Journey slot="full" />
   </Band>
 
   <!-- 연구·프로젝트 = 연구 분야 + 프로젝트 -->

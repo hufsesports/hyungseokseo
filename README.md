@@ -8,7 +8,7 @@ src/data/site.ts        메뉴·소개·경력·학력·연구 분야·프로젝
 src/i18n.ts, src/components/T.astro  언어 전환 — 문구는 { ko: '...', en: '...' } 로 적고 <T t={...} /> 로 출력
 src/styles/global.css   디자인 토큰 (폰트·색·여백·2단/3단 그리드)
 src/layouts/Base.astro  상단 메뉴(히어로 위 투명 → 스크롤 시 진하게, 드롭다운), 하위 메뉴, 푸터, SEO
-src/components/         Hero(밝은 단색 배경 + 3D 워드아트, 장면은 src/scripts/wordart.ts), Band(회색 띠 섹션), Journey(사진 스트립)
+src/components/         Hero(밝은 단색 배경 + 3D 워드아트, 장면은 src/scripts/wordart.ts), Band(회색 띠 섹션), Journey(화면 폭 전체로 흐르는 사진, 속도는 파일 안 SPEED)
 src/pages/              URL = 파일 경로
 ```
 

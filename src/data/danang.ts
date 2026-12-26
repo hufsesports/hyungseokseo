@@ -35,10 +35,9 @@ type Code = keyof typeof site;
 const f = (code: Code, dep: string, arr: string, o: { no?: string; next?: boolean; note?: L } = {}) =>
   ({ airline: name[code], url: site[code], dep, arr, ...o });
 
-// nonstop: 검색 링크에 '직항' 필터를 겁니다(대구·청주는 필터를 걸면 구글이 노선을 못 여는 경우가 있어 끔).
 export const airports = [
   {
-    code: 'ICN', nonstop: true, name: { ko: '인천', en: 'Incheon' },
+    code: 'ICN', name: { ko: '인천', en: 'Incheon' },
     flights: [
       f('VJ', '07:00', '10:05', { no: 'VJ879' }),
       f('TW', '07:45', '10:55'),
@@ -57,7 +56,7 @@ export const airports = [
     ],
   },
   {
-    code: 'PUS', nonstop: true, name: { ko: '부산', en: 'Busan' },
+    code: 'PUS', name: { ko: '부산', en: 'Busan' },
     flights: [
       f('VJ', '08:30', '11:00'),
       f('LJ', '20:55', '23:55'),
@@ -67,11 +66,11 @@ export const airports = [
     ],
   },
   {
-    code: 'TAE', nonstop: false, name: { ko: '대구', en: 'Daegu' },
+    code: 'TAE', name: { ko: '대구', en: 'Daegu' },
     flights: [f('TW', '18:55', '22:00', { no: 'TW29' })],
   },
   {
-    code: 'CJJ', nonstop: false, name: { ko: '청주', en: 'Cheongju' },
+    code: 'CJJ', name: { ko: '청주', en: 'Cheongju' },
     flights: [
       f('TW', '21:10', '00:10', { no: 'TW25', next: true, note: { ko: '일부 요일만 운항', en: 'Selected days only' } }),
       f('RF', '22:05', '00:45', { no: 'RF531', next: true, note: { ko: '매일, 2027년 3월 27일까지', en: 'Daily until 27 March 2027' } }),

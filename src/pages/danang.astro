@@ -11,7 +11,7 @@ import { airports, checked } from '../data/danang';
       <fieldset class="seg from">
         <legend><T t={{ ko: '출발 공항', en: 'From' }} /></legend>
         {airports.map((a, i) => (
-          <label><input type="radio" name="from" value={a.code} data-nonstop={a.nonstop ? '1' : undefined} checked={i === 0} /><span><T t={a.name} /></span></label>
+          <label><input type="radio" name="from" value={a.code} checked={i === 0} /><span><T t={a.name} /></span></label>
         ))}
       </fieldset>
       <fieldset class="seg trip">
@@ -21,8 +21,10 @@ import { airports, checked } from '../data/danang';
       </fieldset>
       <label class="date"><T t={{ ko: '가는 날', en: 'Depart' }} /><input type="date" name="dep" required /></label>
       <label class="date" data-ret><T t={{ ko: '오는 날', en: 'Return' }} /><input type="date" name="ret" required /></label>
-      <a class="go" data-go href="https://www.google.com/travel/flights" target="_blank" rel="noopener"><T t={{ ko: '이 날짜로 항공권 찾기', en: 'Find flights for these dates' }} /></a>
-      <p class="hint"><T t={{ ko: '구글 항공권이 새 창으로 열립니다. 항공편을 고르면 항공사나 여행사 결제 화면으로 이어집니다.', en: 'Opens Google Flights in a new tab. Pick a flight there to continue to the airline or agency checkout.' }} /></p>
+      <p class="lbl"><T t={{ ko: '이 날짜의 직항 찾기 (새 창)', en: 'Find nonstop flights for these dates (new tab)' }} /></p>
+      <a class="go" data-kayak href="https://www.kayak.co.kr/flights" target="_blank" rel="noopener"><T t={{ ko: '카약에서 찾기', en: 'Search KAYAK' }} /></a>
+      <a class="go alt" data-google href="https://www.google.com/travel/flights" target="_blank" rel="noopener"><T t={{ ko: '구글 항공권에서 찾기', en: 'Search Google Flights' }} /></a>
+      <p class="hint"><T t={{ ko: '항공편을 고르면 항공사나 여행사 결제 화면으로 이어집니다. 구글에서 출발지가 비어 있으면 카약을 이용하세요.', en: 'Pick a flight there to continue to the airline or agency checkout. If Google opens with an empty route, use KAYAK.' }} /></p>
     </form>
 
     {airports.map((a, i) => (
@@ -53,16 +55,17 @@ import { airports, checked } from '../data/danang';
   const bytes = (field: number, b: number[]) => [(field << 3) | 2, b.length, ...b];
   const text = (field: number, s: string) => bytes(field, [...s].map((c) => c.charCodeAt(0)));
   const place = (code: string) => [...int(1, 1), ...text(2, code)];
-  const leg = (from: string, to: string, date: string, nonstop: boolean) =>
-    bytes(3, [...text(2, date), ...(nonstop ? int(5, 0) : []), ...bytes(13, place(from)), ...bytes(14, place(to))]);
-  const link = (from: string, dep: string, ret: string | null, nonstop: boolean, lang: string) => {
-    const b = [...leg(from, 'DAD', dep, nonstop), ...(ret ? leg('DAD', from, ret, nonstop) : []), ...int(8, 1), ...int(9, 1), ...int(19, ret ? 1 : 2)];
+  const leg = (from: string, to: string, date: string) =>
+    bytes(3, [...text(2, date), ...int(5, 0), ...bytes(13, place(from)), ...bytes(14, place(to))]);
+  const link = (from: string, dep: string, ret: string | null, lang: string) => {
+    const b = [...leg(from, 'DAD', dep), ...(ret ? leg('DAD', from, ret) : []), ...int(8, 1), ...int(9, 1), ...int(19, ret ? 1 : 2)];
     const tfs = btoa(String.fromCharCode(...b)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
     return `https://www.google.com/travel/flights/search?tfs=${tfs}&hl=${lang}&gl=KR&curr=KRW`;
   };
 
   const form = document.querySelector<HTMLFormElement>('[data-find]')!;
-  const go = form.querySelector<HTMLAnchorElement>('[data-go]')!;
+  const google = form.querySelector<HTMLAnchorElement>('[data-google]')!;
+  const kayak = form.querySelector<HTMLAnchorElement>('[data-kayak]')!;
   const retBox = form.querySelector<HTMLElement>('[data-ret]')!;
   const dep = form.elements.namedItem('dep') as HTMLInputElement;
   const ret = form.elements.namedItem('ret') as HTMLInputElement;
@@ -81,7 +84,8 @@ import { airports, checked } from '../data/danang';
     if (!ret.value || ret.value < dep.value) ret.value = plus(dep.value, 4);
     retBox.hidden = !rt;
     document.querySelectorAll<HTMLElement>('[data-list]').forEach((s) => (s.hidden = s.dataset.list !== from.value));
-    go.href = link(from.value, dep.value, rt ? ret.value : null, !!from.dataset.nonstop, document.documentElement.dataset.lang === 'ko' ? 'ko' : 'en');
+    kayak.href = `https://www.kayak.co.kr/flights/${from.value}-DAD/${dep.value}${rt ? `/${ret.value}` : ''}?fs=stops=0`;
+    google.href = link(from.value, dep.value, rt ? ret.value : null, document.documentElement.dataset.lang === 'ko' ? 'ko' : 'en');
   };
   form.addEventListener('change', update);
   form.addEventListener('submit', (e) => e.preventDefault());
@@ -109,10 +113,12 @@ import { airports, checked } from '../data/danang';
     border: 1px solid #c4c9cf; border-radius: 6px; background: #fff; color: var(--fg); font: inherit; font-size: 1rem;
   }
   .go {
-    grid-column: 1 / -1; display: grid; place-items: center; min-height: 3.4rem; border-radius: 6px;
-    background: var(--navy); color: #fff; font-size: 1.05rem; font-weight: 700; text-decoration: none;
+    display: grid; place-items: center; min-height: 3.4rem; border-radius: 6px;
+    background: var(--navy); color: #fff; font-size: 1.05rem; font-weight: 700; text-align: center; text-decoration: none; border: 2px solid var(--navy); padding: 0 0.5rem;
   }
-  .go:hover { background: #0a2d50; }
+  .go.alt { background: #fff; color: var(--navy); }
+  .go:hover { background: #0a2d50; color: #fff; }
+  .lbl { grid-column: 1 / -1; margin: 0 0 -0.85rem; color: var(--muted); font-size: 0.88rem; }
   .hint { grid-column: 1 / -1; margin: -0.5rem 0 0; color: var(--muted); font-size: 0.88rem; }
 
   .list { margin-top: var(--space-4); }

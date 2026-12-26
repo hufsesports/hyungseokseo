@@ -11,3 +11,5 @@
 # 삭제한 테스트 페이지 → 홈
 /danang                   /  302
 /danang/*                 /  302
+/airlines                 /  302
+/airlines/*               /  302

@@ -99,6 +99,10 @@ const person = {
         window.addEventListener('scroll', onScroll, { passive: true });
         onScroll();
       }
+      // 좁은 화면에서 현재 페이지 메뉴가 가려지지 않게 옆으로 밀어 둡니다.
+      const navEl = document.querySelector<HTMLElement>('.bar nav');
+      const cur = navEl?.querySelector<HTMLElement>('a.on');
+      if (navEl && cur) navEl.scrollLeft += cur.getBoundingClientRect().right - navEl.getBoundingClientRect().right + 24;
       // 홈에서는 보고 있는 섹션의 메뉴를 강조합니다.
       const links = [...document.querySelectorAll<HTMLAnchorElement>('.bar nav a[data-sec]')];
       const secs = links.map((a) => document.getElementById(a.dataset.sec!)).filter(Boolean) as HTMLElement[];
@@ -214,7 +218,7 @@ const person = {
   .foot p { margin: 0 0 0.4rem; }
   .foot .c { margin-top: 0; }
 
-  @media (max-width: 760px) {
+  @media (max-width: 940px) {
     .bar-in { gap: 1rem; }
     .brand { font-size: 1.05rem; }
     .bar nav {

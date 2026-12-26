@@ -9,7 +9,7 @@ export const links = {
   emailPersonal: 'snupe96@gmail.com',
 };
 
-// 상단 메뉴 (모두 홈의 섹션으로 이동)
+// 상단 메뉴 ('/#…'는 홈의 섹션, 그 외는 별도 페이지)
 export const nav: { label: L; href: string }[] = [
   { label: { ko: '소개', en: 'About' }, href: '/#about' },
   { label: { ko: '발자취', en: 'Journey' }, href: '/#journey' },
@@ -17,6 +17,7 @@ export const nav: { label: L; href: string }[] = [
   { label: { ko: '연구 실적', en: 'Publication' }, href: '/#publication' },
   { label: { ko: '강의', en: 'Teaching' }, href: '/#teaching' },
   { label: { ko: '연락처', en: 'Contact' }, href: '/#contact' },
+  { label: { ko: '다낭 항공편', en: 'Da Nang' }, href: '/danang/' },
 ];
 
 // 홈 섹션 제목·짧은 문구

@@ -1,0 +1,138 @@
+---
+// 한국 → 다낭 직항편 정리 + 예약 검색 링크. 데이터는 src/data/danang.ts
+import Base from '../layouts/Base.astro';
+import Band from '../components/Band.astro';
+import T from '../components/T.astro';
+import { airports, checked } from '../data/danang';
+---
+<Base title="Korea → Da Nang 다낭 직항 — Seo Hyung Seok" description="한국에서 다낭으로 가는 직항편 시간표와 예약 링크. Nonstop flights from Korea to Da Nang." current="">
+  <Band title={{ ko: '한국 → 다낭 직항', en: 'Korea → Da Nang' }}>
+    <form class="find" data-find>
+      <fieldset class="seg from">
+        <legend><T t={{ ko: '출발 공항', en: 'From' }} /></legend>
+        {airports.map((a, i) => (
+          <label><input type="radio" name="from" value={a.code} data-nonstop={a.nonstop ? '1' : undefined} checked={i === 0} /><span><T t={a.name} /></span></label>
+        ))}
+      </fieldset>
+      <fieldset class="seg trip">
+        <legend><T t={{ ko: '여정', en: 'Trip' }} /></legend>
+        <label><input type="radio" name="trip" value="rt" checked /><span><T t={{ ko: '왕복', en: 'Round trip' }} /></span></label>
+        <label><input type="radio" name="trip" value="ow" /><span><T t={{ ko: '편도', en: 'One way' }} /></span></label>
+      </fieldset>
+      <label class="date"><T t={{ ko: '가는 날', en: 'Depart' }} /><input type="date" name="dep" required /></label>
+      <label class="date" data-ret><T t={{ ko: '오는 날', en: 'Return' }} /><input type="date" name="ret" required /></label>
+      <a class="go" data-go href="https://www.google.com/travel/flights" target="_blank" rel="noopener"><T t={{ ko: '이 날짜로 항공권 찾기', en: 'Find flights for these dates' }} /></a>
+      <p class="hint"><T t={{ ko: '구글 항공권이 새 창으로 열립니다. 항공편을 고르면 항공사나 여행사 결제 화면으로 이어집니다.', en: 'Opens Google Flights in a new tab. Pick a flight there to continue to the airline or agency checkout.' }} /></p>
+    </form>
+
+    {airports.map((a, i) => (
+      <section class="list" data-list={a.code} hidden={i > 0}>
+        <h3><T t={{ ko: `${a.name.ko} 출발 직항`, en: `Nonstop from ${a.name.en}` }} /> <span>{a.code} → DAD</span></h3>
+        <ol>
+          {a.flights.map((x) => (
+            <li>
+              <p class="time">{x.dep} → {x.arr}{x.next && <sup><T t={{ ko: '다음 날', en: '+1 day' }} /></sup>}</p>
+              <p class="al"><T t={x.airline} />{x.no && <span class="no">{x.no}</span>}{x.note && <span class="note"><T t={x.note} /></span>}</p>
+              <a href={x.url} target="_blank" rel="noopener"><T t={{ ko: '공식 사이트', en: 'Official site' }} /></a>
+            </li>
+          ))}
+        </ol>
+      </section>
+    ))}
+
+    <p class="foot-note"><T t={{
+      ko: `${checked.ko}에 확인한 2027년 1월 중순 시간표입니다. 시각은 각각 현지 시각이며, 다낭은 한국보다 2시간 늦습니다. 요일에 따라 운항하지 않거나 시각이 바뀔 수 있으니 예약 화면에서 다시 확인하세요.`,
+      en: `Mid-January 2027 schedules, checked on ${checked.en}. Times are local; Da Nang is 2 hours behind Korea. Days and times can change, so confirm on the booking page.`,
+    }} /></p>
+  </Band>
+</Base>
+
+<script>
+  // 구글 항공권 검색 주소의 tfs 값(protobuf → base64url)을 만듭니다.
+  const int = (field: number, n: number) => [field << 3 > 127 ? ((field << 3) & 127) | 128 : field << 3, ...(field << 3 > 127 ? [(field << 3) >> 7] : []), n];
+  const bytes = (field: number, b: number[]) => [(field << 3) | 2, b.length, ...b];
+  const text = (field: number, s: string) => bytes(field, [...s].map((c) => c.charCodeAt(0)));
+  const place = (code: string) => [...int(1, 1), ...text(2, code)];
+  const leg = (from: string, to: string, date: string, nonstop: boolean) =>
+    bytes(3, [...text(2, date), ...(nonstop ? int(5, 0) : []), ...bytes(13, place(from)), ...bytes(14, place(to))]);
+  const link = (from: string, dep: string, ret: string | null, nonstop: boolean, lang: string) => {
+    const b = [...leg(from, 'DAD', dep, nonstop), ...(ret ? leg('DAD', from, ret, nonstop) : []), ...int(8, 1), ...int(9, 1), ...int(19, ret ? 1 : 2)];
+    const tfs = btoa(String.fromCharCode(...b)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    return `https://www.google.com/travel/flights/search?tfs=${tfs}&hl=${lang}&gl=KR&curr=KRW`;
+  };
+
+  const form = document.querySelector<HTMLFormElement>('[data-find]')!;
+  const go = form.querySelector<HTMLAnchorElement>('[data-go]')!;
+  const retBox = form.querySelector<HTMLElement>('[data-ret]')!;
+  const dep = form.elements.namedItem('dep') as HTMLInputElement;
+  const ret = form.elements.namedItem('ret') as HTMLInputElement;
+  const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  const plus = (s: string, n: number) => { const [y, m, d] = s.split('-').map(Number); return iso(new Date(y, m - 1, d + n)); };
+  const today = iso(new Date());
+  dep.min = today;
+  if (!dep.value) dep.value = plus(today, 21);
+  if (!ret.value) ret.value = plus(dep.value, 4);
+
+  const update = () => {
+    const from = form.querySelector<HTMLInputElement>('[name=from]:checked')!;
+    const rt = form.querySelector<HTMLInputElement>('[name=trip]:checked')!.value === 'rt';
+    if (!dep.value || dep.value < today) dep.value = today;
+    ret.min = dep.value;
+    if (!ret.value || ret.value < dep.value) ret.value = plus(dep.value, 4);
+    retBox.hidden = !rt;
+    document.querySelectorAll<HTMLElement>('[data-list]').forEach((s) => (s.hidden = s.dataset.list !== from.value));
+    go.href = link(from.value, dep.value, rt ? ret.value : null, !!from.dataset.nonstop, document.documentElement.dataset.lang === 'ko' ? 'ko' : 'en');
+  };
+  form.addEventListener('change', update);
+  form.addEventListener('submit', (e) => e.preventDefault());
+  new MutationObserver(update).observe(document.documentElement, { attributes: true, attributeFilter: ['data-lang'] });
+  update();
+</script>
+
+<style>
+  .find { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.25rem; }
+  fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
+  .from { grid-column: 1 / -1; }
+  .trip { grid-column: 1 / -1; }
+  legend, .date { padding: 0; color: var(--muted); font-size: 0.88rem; }
+  .seg { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+  .seg legend { margin-bottom: 0.4rem; }
+  .seg label { cursor: pointer; }
+  .seg input { position: absolute; opacity: 0; }
+  .seg span { display: block; }
+  .seg label > span { padding: 0.45rem 1.1rem; border: 1px solid #c4c9cf; border-radius: 6px; }
+  .seg input:checked + span { background: var(--navy); border-color: var(--navy); color: #fff; font-weight: 600; }
+  .seg input:focus-visible + span, .go:focus-visible, .date input:focus-visible { outline: 3px solid #7fa6cf; outline-offset: 2px; }
+  .date[hidden] { display: none; }
+  .date input {
+    display: block; width: 100%; min-width: 0; height: 3rem; margin-top: 0.4rem; padding: 0 0.8rem;
+    border: 1px solid #c4c9cf; border-radius: 6px; background: #fff; color: var(--fg); font: inherit; font-size: 1rem;
+  }
+  .go {
+    grid-column: 1 / -1; display: grid; place-items: center; min-height: 3.4rem; border-radius: 6px;
+    background: var(--navy); color: #fff; font-size: 1.05rem; font-weight: 700; text-decoration: none;
+  }
+  .go:hover { background: #0a2d50; }
+  .hint { grid-column: 1 / -1; margin: -0.5rem 0 0; color: var(--muted); font-size: 0.88rem; }
+
+  .list { margin-top: var(--space-4); }
+  .list[hidden] { display: none; }
+  h3 { margin: 0; padding-bottom: 0.6rem; border-bottom: 2px solid var(--navy); color: var(--navy); font-size: 1.15rem; }
+  h3 > span:last-child { margin-left: 0.5rem; color: var(--muted); font-size: 0.85rem; font-weight: 500; }
+  ol { margin: 0; padding: 0; list-style: none; }
+  li { display: grid; grid-template-columns: 11.5rem 1fr auto; gap: 1rem; align-items: baseline; padding: 0.85rem 0; border-bottom: 1px solid var(--line); }
+  li p { margin: 0; }
+  .time { font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  sup { margin-left: 0.3rem; color: var(--muted); font-size: 0.72rem; font-weight: 500; line-height: 0; }
+  .no { margin-left: 0.5rem; color: var(--muted); font-size: 0.85rem; }
+  .note { display: block; color: var(--muted); font-size: 0.85rem; }
+  li a { color: var(--navy); font-size: 0.9rem; font-weight: 600; text-underline-offset: 3px; white-space: nowrap; }
+  .foot-note { margin: var(--space-3) 0 0; color: var(--muted); font-size: 0.88rem; }
+
+  @media (max-width: 760px) {
+    .find { gap: 1.1rem 0.75rem; }
+    li { grid-template-columns: 1fr auto; gap: 0.1rem 1rem; }
+    .al { grid-column: 1; }
+    li a { grid-column: 2; grid-row: 1 / span 2; align-self: center; padding: 0.6rem 0; }
+  }
+</style>

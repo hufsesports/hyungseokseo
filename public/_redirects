@@ -7,3 +7,7 @@
 /qahub/*                  /#teaching  301
 /pte101                   /#teaching  301
 /pte101/*                 /#teaching  301
+
+# 삭제한 테스트 페이지 → 홈
+/danang                   /  302
+/danang/*                 /  302

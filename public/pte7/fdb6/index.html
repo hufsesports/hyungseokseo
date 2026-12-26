@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>팬덤 비즈니스 &amp; 마케팅 · 6주차 마리에게 보내는 첫 메시지</title><meta name="robots" content="noindex"><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css"><style>:root{--red:#E0012C;--ease:cubic-bezier(.2,.8,.2,1)}*{box-sizing:border-box}html,body{margin:0;background:#0b0a0e;color:#f3f1f4;font-family:"Pretendard Variable",Pretendard,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;-webkit-font-smoothing:antialiased;word-break:keep-all}button,input,textarea{font:inherit;color:inherit}
+header{padding:26px 20px 24px;background:radial-gradient(120% 160% at 50% 0,#5d0a1c,#1a060c 70%)}
+.wrap{max-width:760px;margin:0 auto}header small{color:#ffb3c0;font-weight:700;font-size:14px}h1{font-size:clamp(30px,7vw,46px);margin:6px 0 8px;letter-spacing:-.02em;line-height:1.15}header p{margin:0;line-height:1.6;color:#eadfe3;font-size:16px}
+main{padding:22px 20px 60px}label.f,h2{display:block;font-size:18px;font-weight:800;margin:26px 0 10px}
+input[type=text],textarea{width:100%;background:#17151c;border:1.5px solid #36323e;border-radius:10px;padding:13px 14px;font-size:17px;line-height:1.5}textarea{min-height:92px;resize:vertical}input:focus,textarea:focus{outline:2px solid #ff4d6a;border-color:transparent}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:9px}
+.op{background:#17151c;border:1.5px solid #36323e;border-radius:10px;padding:13px 14px;text-align:left;cursor:pointer;transition:background .2s,border-color .2s}.op b{display:block;font-size:17px}.op small{color:#aaa3b0;font-size:14px;line-height:1.4;display:block;margin-top:2px}
+.op:hover{border-color:#77707f}.op.on{background:var(--red);border-color:var(--red)}.op.on small{color:#ffdce3}.op:focus-visible{outline:3px solid #fff}
+.sent{color:#cfc8d3;font-size:16px;margin:0 0 8px}.cnt{text-align:right;color:#98919f;font-size:14px;margin-top:4px}
+#send{width:100%;margin-top:22px;background:var(--red);border:0;border-radius:12px;padding:17px;font-size:19px;font-weight:800;cursor:pointer}#send:disabled{opacity:.5}
+#msg{min-height:26px;margin-top:12px;font-size:16px;font-weight:700;color:#ff8fa2}#msg.ok{color:#62e6a6}#msg a{color:inherit}.hp{position:absolute;left:-9999px}
+</style></head><body>
+<header><div class="wrap"><small>팬덤 비즈니스 &amp; 마케팅 · 6주차 미니 프로젝트</small><h1>마리에게 보내는 첫 메시지</h1><p>중간과제에서 분석한 팀이나 기업의 공식 계정이 되어, 다른 나라의 팬에게 첫 메시지를 보내세요.</p></div></header>
+<main class="wrap">
+<label class="f" for="code">수업 코드</label><input type="text" id="code" autocomplete="off" placeholder="화면에 보이는 코드">
+<h2>우리 팀</h2><div class="row" id="team"></div>
+<label class="f" for="subject">보내는 계정 (중간과제에서 분석한 곳)</label><input type="text" id="subject" placeholder="예: T1">
+<h2>① 어느 도시의 팬에게?</h2><div class="row" id="a"></div>
+<h2>② 먼저 열 문 하나</h2><div class="row" id="b"></div>
+<label class="f" for="text">③ 첫 메시지 (60자)</label><textarea id="text" maxlength="60" placeholder="예: 파리의 새벽을 함께 지켜 준 여러분, 이번엔 저희가 갈게요. 7월에 만나요!"></textarea><div class="cnt" id="cnt"></div>
+<input class="hp" id="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+<button id="send">제출하기</button><div id="msg" role="status"></div>
+</main><script>
+const EP='https://script.google.com/macros/s/AKfycbzM70U-SX60sI1VCRHVXNgMd0SbzvO7ZRv8lXzaycyrA834HWaVsWHuN3UrkeuN3vMr/exec',C={"week": "FDB6", "unit": "팀", "teams": {"1": ["파트너십으로 잇는 사람들", "임도영, 이준우, 김상윤", "키움 DRX"], "2": ["스포츠에서 건너온 마케터", "조용석, 김동환, 김지현", "라이엇 게임즈"], "3": ["현장에서 팬을 맞이하는 사람들", "윤하진, 오영택, 박정호", "BNK 피어엑스"], "4": ["팬 이벤트를 만드는 사람들", "이지윤, 김희정, 김경빈", "T1"], "5": ["경기장에 사람을 모으는 법", "임서현, 조민규, 남유진", "BNK 피어엑스"], "6": ["팬심이 매출이 되는 길", "김시은, 주세영, 김솔", "OP.GG"], "7": ["콘텐츠로 팬과 대화하는 사람들", "신민성, 배민국, 김현지", "B.stage"], "8": ["LoL 밖의 팬덤", "이은지, 박채현, 이다빈", "젠지"], "9": ["새로 입덕한 팬의 눈", "강예송, 김가영, 백수연", "라이엇 게임즈"]}, "o1": [["파리", "서울보다 8시간 느림"], ["상파울루", "서울보다 12시간 느림"], ["방콕", "서울보다 2시간 느림"], ["도쿄", "서울과 같은 시간"], ["로스앤젤레스", "서울보다 17시간 느림"]], "o2": [["언어", "말이 통하게"], ["콘텐츠", "시간과 문화에 맞게"], ["현장", "직접 만나게"]], "mx": 60, "pre": "", "post": ""},KEY='pte7'+C.week,$=i=>document.getElementById(i);
+let st={code:'',team:0,subject:'',a:'',b:'',text:''};try{Object.assign(st,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+const btn=(on,b,s)=>{const e=document.createElement('button');e.type='button';e.className='op'+(on?' on':'');e.setAttribute('aria-pressed',on);const x=document.createElement('b'),y=document.createElement('small');x.textContent=b;y.textContent=s;e.append(x,y);return e};
+function draw(){const T=$('team');T.replaceChildren(...Object.entries(C.teams).map(([n,t])=>{const e=btn(st.team==n,(C.unit=='팀'?'TEAM '+n+' · ':'')+t[0],t[1]);e.onclick=()=>{st.team=+n;if(t[2]){st.subject=t[2];$('subject').value=t[2]}save();draw()};return e}));
+ [['a',C.o1],['b',C.o2]].forEach(([k,o])=>$(k).replaceChildren(...o.map(([h,s])=>{const e=btn(st[k]===h,h,s);e.onclick=()=>{st[k]=h;save();draw()};return e})));$('cnt').textContent=$('text').value.length+' / '+C.mx}
+['code','subject','text'].forEach(k=>{const e=$(k);if(!e)return;e.value=st[k]||'';e.oninput=()=>{st[k]=e.value;save();if(k=='text')$('cnt').textContent=e.value.length+' / '+C.mx}});draw();
+const say=(t,ok)=>{$('msg').className=ok?'ok':'';$('msg').textContent=t};
+$('send').onclick=async()=>{if(!st.code.trim())return say('수업 코드를 입력하세요.');if(!st.team)return say(C.unit=='조'?'우리 조를 골라 주세요.':'우리 팀을 골라 주세요.');if(!st.a)return say('①을 골라 주세요.');if(!st.b)return say('②를 골라 주세요.');if(!st.text.trim())return say('③을 써 주세요.');
+ $('send').disabled=true;say('보내는 중…',1);
+ try{const j=await fetch(EP,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({kind:'mini',week:C.week,classCode:st.code.trim(),website:$('website').value,id:Math.random().toString(36).slice(2)+Date.now().toString(36),team:st.team,members:C.teams[st.team][1],subject:st.subject||'',choice:st.a,detail:st.b,text:st.text.trim()})}).then(r=>r.json());
+  say(j.ok?'제출했습니다. 고쳐서 다시 내면 마지막 것이 발표 화면에 나옵니다.':(j.error||'제출하지 못했습니다.'),j.ok)}catch(e){say('연결이 끊겼습니다. 쓴 내용은 남아 있으니 다시 눌러 주세요.')}
+ $('send').disabled=false};
+</script></body></html>

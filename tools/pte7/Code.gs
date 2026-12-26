@@ -10,6 +10,8 @@
  *  - GET ?mode=w5board&code=수업코드 → 조별 마지막 제출만 JSON으로 (발표 보드용)
  * [2026.12 추가] 팬덤 비즈니스&마케팅 5주차 "STP 스프린트" (hyungseokseo.com/pte7/fdb5/, 수업 코드 FDB_CODE)
  *  - kind === 'fdb_w5' 인 POST → 'FDB5_STP스프린트' 탭 · GET ?mode=fdb5board&code=FDB_CODE
+ * [2026.12 추가] 6주차부터의 간단한 미니 프로젝트 공용 (hyungseokseo.com/pte7/w6/, /pte7/fdb6/)
+ *  - kind === 'mini' 인 POST → MINI[week].tab 탭 · GET ?mode=mini&week=W6&code=수업코드
  */
 const FDB_CODE = 'T1FDB7';
 const CLASS_CODE = 'T1PTE7'; // 수업 시간에 학생들에게 알려줄 코드 (대소문자 무시)
@@ -23,6 +25,7 @@ function doPost(e) {
   try {
     const d = JSON.parse(e.postData.contents);
     if (d.website) return out_({ ok: true }); // 스팸 봇
+    if (d.kind === 'mini') return out_(saveMini_(d));
     if (d.kind === 'fdb_w5') {
       if (String(d.classCode || '').trim().toUpperCase() !== FDB_CODE) return out_({ ok: false, error: '수업 코드가 올바르지 않습니다.' });
       return out_(saveFdb5_(d));
@@ -75,7 +78,42 @@ function doGet(e) {
     if (String(p.code || '').trim().toUpperCase() !== FDB_CODE) return out_({ ok: false, error: '수업 코드가 올바르지 않습니다.' });
     return out_({ ok: true, teams: fdb5Board_() });
   }
+  if (p.mode === 'mini') return out_(miniBoard_(p));
   return out_({ ok: true, service: 'T1A PTE 101 welcome' });
+}
+
+// ---------- 6주차~ 간단한 미니 프로젝트 (공용) ----------
+const MINI = {
+  W6: { tab: 'W6_코스트리밍결정', code: CLASS_CODE, teams: 6 },
+  FDB6: { tab: 'FDB6_첫메시지', code: FDB_CODE, teams: 9 },
+};
+const MINI_HEAD = ['SUBMITTED_AT', 'SUBMISSION_ID', 'TEAM', 'MEMBERS', 'SUBJECT', 'CHOICE', 'DETAIL', 'TEXT'];
+
+function saveMini_(d) {
+  const m = MINI[String(d.week || '')];
+  if (!m) return { ok: false, error: '알 수 없는 주차입니다.' };
+  if (String(d.classCode || '').trim().toUpperCase() !== m.code) return { ok: false, error: '수업 코드가 올바르지 않습니다.' };
+  const team = Number(d.team);
+  if (!(team >= 1 && team <= m.teams)) return { ok: false, error: '팀 번호가 올바르지 않습니다.' };
+  const ss = SpreadsheetApp.openById(SHEET_ID);
+  const sh = ss.getSheetByName(m.tab) || ss.insertSheet(m.tab);
+  if (sh.getLastRow() === 0) sh.appendRow(MINI_HEAD);
+  const s = (v, n) => safe_(String(v || '').slice(0, n));
+  sh.appendRow([new Date(), s(d.id, 60), team, s(d.members, 200), s(d.subject, 80), s(d.choice, 80), s(d.detail, 80), s(d.text, 300)]);
+  return { ok: true };
+}
+
+function miniBoard_(p) {
+  const m = MINI[String(p.week || '')];
+  if (!m) return { ok: false, error: '알 수 없는 주차입니다.' };
+  if (String(p.code || '').trim().toUpperCase() !== m.code) return { ok: false, error: '수업 코드가 올바르지 않습니다.' };
+  const sh = SpreadsheetApp.openById(SHEET_ID).getSheetByName(m.tab);
+  if (!sh || sh.getLastRow() < 2) return { ok: true, teams: [] };
+  const latest = {};
+  sh.getRange(2, 1, sh.getLastRow() - 1, MINI_HEAD.length).getValues().forEach((r) => {
+    latest[r[2]] = { team: r[2], at: r[0], members: r[3], subject: r[4], choice: r[5], detail: r[6], text: r[7] };
+  });
+  return { ok: true, teams: Object.keys(latest).sort((a, b) => a - b).map((k) => latest[k]) };
 }
 
 // ---------- 팬덤 비즈니스&마케팅 5주차 ----------

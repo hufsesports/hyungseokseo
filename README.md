@@ -22,7 +22,6 @@ npm run build    # dist/ 생성
 ## 자주 하는 수정
 - Journey 사진 추가: `public/journey/`에 파일 → `site.ts`의 `journey`에 한 줄
 - 히어로 3D 글자: 문구는 `site.ts`의 `hero`, 색·각도는 `src/scripts/wordart.ts`. 바꾼 뒤 `tools/wordart-poster.py`로 정지·공유 이미지를 다시 생성
-- 다낭 항공편(/danang/): 시간표·항공사 링크는 `src/data/danang.ts`
 - 메뉴 추가: `site.ts`의 `nav` (label은 { ko, en })
 - 홈 한 페이지 구성: Hero → 소개(인사말·경력·학력) → 발자취 → 연구·프로젝트 → 연구 실적(Google Scholar 기준) → 강의 → 연락처
 - 예전 하위 페이지(/teaching, /experimental, /qahub, /pte101)는 `public/_redirects`로 `/#teaching`에 301 이동

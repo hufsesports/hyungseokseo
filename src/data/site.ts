@@ -266,6 +266,11 @@ export const teaching = {
               href: 'https://hufsesports.github.io/retro-breakout-duel/',
               note: { ko: '세상에서 가장 쉬운 e스포츠 — 70년대 감성 브레이크아웃 듀얼', en: 'The easiest esport — a 70s-style breakout duel' },
             },
+            {
+              label: { ko: '경기 로드파인더', en: 'Gyeonggi Roadfinder' },
+              href: 'https://gyeonggi-roadfinder.onrender.com/',
+              note: { ko: '2026년 2학기 — 로드뷰로 경기도 명소의 위치를 맞히는 1:1 대전', en: 'Fall 2026 — a 1v1 duel to pinpoint Gyeonggi landmarks from street view' },
+            },
           ],
         },
         { ko: 'e스포츠 이벤트 기획·운영 실습', en: 'Esports Event Planning & Operations Practicum' },

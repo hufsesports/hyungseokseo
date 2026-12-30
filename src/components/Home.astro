@@ -123,7 +123,23 @@ const past = career.filter((c) => !isNow(c));
         <h3 class="sub-h"><T t={g.title} /></h3>
         <ul class="courses">
           {g.courses.map((c) => (
-            <li><T t={c} />{c.note && <span class="cn"><T t={c.note} /></span>}</li>
+            <li>
+              <T t={c} />{c.note && <span class="cn"><T t={c.note} /></span>}
+              {c.works && (
+                <ul class="works">
+                  {c.works.map((w) => (
+                    <li>
+                      <a
+                        href={w.href}
+                        target={w.href.startsWith('http') ? '_blank' : undefined}
+                        rel={w.href.startsWith('http') ? 'noopener' : undefined}
+                      ><T t={w.label} /></a>
+                      {w.note && <span class="wn"><T t={w.note} /></span>}
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </li>
           ))}
         </ul>
       </Fragment>
@@ -228,6 +244,20 @@ const past = career.filter((c) => !isNow(c));
   .courses { margin: 0; padding: 0; list-style: none; }
   .courses li { padding: 0.6rem 0; border-bottom: 1px solid var(--line); }
   .cn { display: block; color: var(--muted); font-size: 0.86rem; }
+  /* 과목 아래 작업물 링크 */
+  .works { margin: 0.5rem 0 0; padding: 0; list-style: none; }
+  .works li { padding: 0.3rem 0 0.3rem 0.95rem; border: 0; position: relative; }
+  .works li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0.72rem;
+    width: 0.4rem;
+    height: 1px;
+    background: var(--navy);
+  }
+  .works a { font-weight: 700; color: var(--navy); }
+  .wn { display: block; color: var(--muted); font-size: 0.84rem; }
 
   .h3 { margin: 0 0 0.5rem; font-size: 1.1rem; font-weight: 700; color: var(--navy); }
   .kv { margin: 0 0 var(--space-3); }

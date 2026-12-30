@@ -1,5 +1,8 @@
 // 사이트 문구는 이 파일에서 고칩니다. 국문(ko)·영문(en)을 함께 적고, 화면에는 상단 KO/EN 버튼으로 고른 언어만 보입니다.
-import type { L } from '../i18n';
+import type { L, Text } from '../i18n';
+
+// 강의 섹션에 거는 작업물 링크(학생 결과물·수업 중 만든 게임 등).
+type Work = { label: Text; href: string; note?: L };
 
 export const links = {
   scholar: 'https://scholar.google.com/citations?user=pczk6zgAAAAJ&hl=en',
@@ -249,10 +252,25 @@ export const teaching = {
       title: { ko: '실습 과목', en: 'Applied Studios' },
       courses: [
         { ko: '글로벌 e스포츠 실기 실습', en: 'Global Esports Practice Practicum' },
-        { ko: 'e스포츠 게임 디자인·제작 실습', en: 'Esports Game Design & Production Practicum', note: { ko: 'QA Hub · 학생 게임 QA·피드백 허브', en: 'QA Hub · Student Game QA & Feedback Hub' } },
+        {
+          ko: 'e스포츠 게임 디자인·제작 실습',
+          en: 'Esports Game Design & Production Practicum',
+          works: [
+            {
+              label: { ko: 'QA Hub · 학생 게임 QA·피드백 허브', en: 'QA Hub · Student Game QA & Feedback Hub' },
+              href: '/qahub',
+              note: { ko: '수강생 게임을 플레이하고 QA 피드백을 남기는 허브', en: 'Play student games and leave QA feedback' },
+            },
+            {
+              label: 'Break Duel',
+              href: 'https://hufsesports.github.io/retro-breakout-duel/',
+              note: { ko: '세상에서 가장 쉬운 e스포츠 — 70년대 감성 브레이크아웃 듀얼', en: 'The easiest esport — a 70s-style breakout duel' },
+            },
+          ],
+        },
         { ko: 'e스포츠 이벤트 기획·운영 실습', en: 'Esports Event Planning & Operations Practicum' },
         { ko: '글로벌 e스포츠 융합', en: 'Global Esports Convergence', note: { ko: 'e스포츠 실험 연구', en: 'Esports Experimental Research' } },
       ],
     },
-  ] as { title: L; courses: (L & { note?: L })[] }[],
+  ] as { title: L; courses: (L & { note?: L; works?: Work[] })[] }[],
 };
